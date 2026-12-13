@@ -37,6 +37,7 @@ portfolio-site/
 - 프로젝트를 추가하려면 `src/projects/`의 파일 하나를 복사해 고치고, `src/index.html`의 프로젝트 목록에 행을 추가합니다. 홈 목록 제목과 상세 `h1`에 같은 `view-transition-name: case-title-<id>`를 지정해야 제목 모핑이 동작합니다.
 - 상세 페이지의 `section[data-toc="라벨"]`은 우측 눈금자 목차에 자동으로 추가됩니다.
 - 코드 블록은 `<pre data-lang="js">…</pre>`로 적고, `<`와 `&`는 `&lt;`, `&amp;`로 씁니다. 빌드할 때 줄 번호·언어 배지·복사 버튼이 붙습니다.
+- `portfolio-db`를 바탕으로 프로젝트를 작성·보완하는 작업 절차와 규칙은 [AGENTS.md](AGENTS.md)에 정리되어 있습니다.
 
 ## 디자인 규칙
 

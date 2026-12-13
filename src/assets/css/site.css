@@ -252,6 +252,60 @@ html.js [data-island]:not(.is-ready) .seg-panel ~ .seg-panel { display: none; }
 .dots i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--line-strong); }
 .dots i.on { background: var(--ink); border-color: var(--ink); }
 
+/* Monochrome pipeline diagram inside .fig */
+.pipe-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; font-size: var(--text-meta); color: var(--ink-2); }
+.pipe-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.pipe-legend i { width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--line-strong); background: var(--surface); }
+.pipe-legend i.is-mine { background: var(--ink); border-color: var(--ink); }
+.pipe-legend i.is-shared { border-color: var(--ink); background: var(--bg); }
+.pipe { display: grid; gap: 10px; }
+.pipe-stage { padding: 12px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.pipe-stage.is-mine { border-color: var(--ink); }
+.pipe-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.pipe-head strong { font-weight: 600; font-size: var(--text-body); }
+.pipe-tag { font-size: var(--text-meta); font-weight: 500; color: var(--ink-3); }
+.pipe-stage.is-mine .pipe-tag { color: var(--ink); }
+.pipe-sub { margin-top: 2px; font-size: var(--text-meta); color: var(--ink-2); }
+.pipe-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.pipe-node { padding: 4px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); font-size: var(--text-meta); color: var(--ink-2); line-height: 1.45; }
+.pipe-node.is-shared { border-color: var(--line-strong); background: var(--bg); color: var(--ink); font-weight: 500; }
+.pipe-node.is-mine { border-color: var(--ink); background: var(--ink); color: var(--bg); font-weight: 500; }
+.pipe-arrow { font-size: var(--text-meta); color: var(--ink-3); user-select: none; }
+.pipe-branch { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: var(--text-meta); color: var(--ink-3); }
+
+/* Grip comparison island inside .fig */
+.grip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grip-card { min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.grip-head { display: flex; align-items: center; gap: 6px; padding: 10px 12px 6px; font-size: var(--text-meta); }
+.grip-head strong { font-weight: 600; color: var(--ink); }
+.grip-head output { margin-left: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.grip-card > canvas { display: block; width: 100%; height: auto; background: var(--fill); touch-action: none; cursor: grab; }
+.grip-card > canvas:active { cursor: grabbing; }
+.grip-cap { padding: 7px 12px; border-top: 1px solid var(--line); background: var(--surface); font-size: var(--text-meta); font-weight: 500; text-align: center; color: var(--ink-2); }
+.grip-scan { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line); }
+.grip-scan canvas { flex: none; width: 112px; height: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 5px; }
+.grip-scan strong { font-size: var(--text-meta); font-weight: 500; color: var(--ink-2); }
+.grip-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.grip-play { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--bg); font-size: var(--text-meta); cursor: pointer; }
+.grip-bar input[type="range"] { flex: 1; min-width: 100px; accent-color: var(--ink); cursor: pointer; }
+.grip-stages { display: flex; flex-wrap: wrap; gap: 2px; }
+.grip-stages button { appearance: none; border: 0; background: none; padding: 3px 8px; border-radius: 999px; font-size: var(--text-meta); font-weight: 500; color: var(--ink-2); cursor: pointer; }
+.grip-stages button:hover { color: var(--ink); }
+.grip-stages button[aria-current="true"] { background: var(--ink); color: var(--bg); }
+
+/* Trade-off diagram and 60-trial grid inside .fig */
+.trade-svg { display: block; width: 100%; height: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.trade-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: var(--text-meta); font-variant-numeric: tabular-nums; }
+.trade-table th, .trade-table td { padding: 8px 6px; border-top: 1px solid var(--line); text-align: left; font-weight: 400; color: var(--ink-2); }
+.trade-table thead th { border-top: 0; color: var(--ink-3); font-weight: 500; }
+.trade-table tr:last-child td { border-bottom: 1px solid var(--line); }
+.trade-table tr.is-picked td { color: var(--ink); font-weight: 600; background: var(--bg); }
+.trial-list { list-style: none; padding: 0; margin: 0; font-size: var(--text-meta); font-variant-numeric: tabular-nums; }
+.trial-list li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.trial-list li:last-child { border-bottom: 1px solid var(--line); }
+.trial-list .dots { margin-top: 0; gap: 5px; }
+.trial-list .trial-val { color: var(--ink-2); min-width: 3.5em; text-align: right; }
+
 /* ==========================================================================
    Code blocks (build-time highlighted)
    ========================================================================== */
@@ -430,4 +484,5 @@ button.toc-row { height: 13px; padding: 0; border: 0; background: none; cursor: 
 @media (max-width: 520px) {
   .facts { grid-template-columns: 88px 1fr; }
   .hairline-table th { width: 88px; }
+  .grip-grid { grid-template-columns: 1fr; }
 }
