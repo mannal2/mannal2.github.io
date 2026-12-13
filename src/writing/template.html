@@ -1,0 +1,46 @@
+<!-- @head title="글 페이지 템플릿 — {{name}}" description="글 페이지 형식을 보여 주는 자리표시 글입니다." -->
+<main class="page prose">
+
+  <a class="back enter" style="--delay: 0ms" href="/">← 돌아가기</a>
+
+  <section id="intro" data-toc="소개" style="margin-top: 0">
+    <header class="case-head">
+      <h1 style="view-transition-name: case-title-writing-template">글 페이지 템플릿</h1>
+      <p class="meta enter" style="--delay: 40ms"><time datetime="2026-12">2026.12</time> · 자리표시 글</p>
+    </header>
+    <p class="lead enter" style="--delay: 40ms">이 페이지는 글 페이지의 형식을 보여 주는 자리표시입니다. 실제 글을 쓸 때는 이 파일을 복사해 제목과 본문을 바꾸고, 홈의 글 목록에 행을 하나 추가합니다.</p>
+  </section>
+
+  <section id="inline" class="enter" style="--delay: 90ms" data-toc="인라인 코드">
+    <h2>인라인 코드</h2>
+    <p>본문 안에서 함수나 설정 이름을 가리킬 때는 <code>stepSpring</code>, <code>requestAnimationFrame</code>처럼 인라인 코드 칩을 사용합니다.</p>
+  </section>
+
+  <section id="block" class="enter" style="--delay: 150ms" data-toc="코드 블록">
+    <h2>코드 블록</h2>
+    <p>코드 블록은 빌드할 때 하이라이팅되므로 브라우저에서 하이라이터 스크립트를 실행하지 않습니다. 아래 코드는 이 사이트의 스프링 엔진(<code>assets/js/motion.js</code>) 일부입니다.</p>
+<pre data-lang="js">
+// 1D damped harmonic oscillator (mass = 1, semi-implicit Euler)
+export function stepSpring(s, target, dt, k, c) {
+  s.v += (-k * (s.x - target) - c * s.v) * dt;
+  s.x += s.v * dt;
+}
+
+function frame(t) {
+  const dt = Math.min((t - last) / 1000, 1 / 30) / 4;
+  last = t;
+  for (const s of live) {
+    for (let i = 0; i &lt; 4; i++) stepSpring(s, s.t, dt, s.k, s.c);
+    if (Math.abs(s.x - s.t) &lt; 0.002 &amp;&amp; Math.abs(s.v) &lt; 0.002) {
+      s.x = s.t; s.v = 0; live.delete(s);
+    }
+    s.f(s.x);
+  }
+  raf = live.size ? requestAnimationFrame(frame) : 0;
+}
+</pre>
+    <p>코드 블록은 원본 HTML에 <code>&lt;pre data-lang="js"&gt;</code>로 적고, <code>&lt;</code>와 <code>&amp;</code>는 HTML 엔티티로 씁니다.</p>
+  </section>
+
+</main>
+<!-- @end active="writing" -->

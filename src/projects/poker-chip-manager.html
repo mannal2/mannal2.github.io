@@ -1,0 +1,88 @@
+<!-- @head title="텍사스 홀덤 칩 관리 웹앱 — {{name}}" description="오프라인 텍사스 홀덤 플레이에 필요한 칩, 베팅 금액 및 승자 정산을 관리하는 웹앱" -->
+<main class="page prose">
+
+  <a class="back enter" style="--delay: 0ms" href="/">← 돌아가기</a>
+
+  <section id="overview" data-toc="개요" style="margin-top: 0">
+    <header class="case-head">
+      <h1 style="view-transition-name: case-title-poker-chip-manager">텍사스 홀덤 칩 관리 웹앱</h1>
+      <p class="meta enter" style="--delay: 40ms">1인 · 2026.10 – 2026.11</p>
+    </header>
+    <p class="lead enter" style="--delay: 40ms">오프라인 텍사스 홀덤 플레이에 필요한 칩, 베팅 금액 및 승자 정산을 관리하는 웹앱입니다. 하나의 기기를 공유하는 단일 기기 모드와 각자의 휴대폰으로 참가하는 멀티플레이 모드를 제공합니다.</p>
+    <dl class="facts enter" style="--delay: 90ms">
+      <dt>기간</dt><dd>2026.10 – 2026.11</dd>
+      <dt>구성</dt><dd>1인</dd>
+      <dt>기술</dt><dd>React, TypeScript, Java, Spring Boot, WebSocket, Docker, Nginx, GitHub Actions, AWS EC2</dd>
+    </dl>
+  </section>
+
+  <section id="concurrency" class="enter" style="--delay: 150ms" data-toc="동시 요청">
+    <h2>멀티플레이 동시 요청으로 인한 게임 상태 불일치 방지</h2>
+    <ol class="points">
+      <li>베팅·기권 등 여러 요청이 동시에 발생할 때, 먼저 처리된 요청으로 게임 상태가 변경되어도 이전 상태를 기준으로 한 요청이 적용될 수 있는 문제 발견</li>
+      <li>방 단위 잠금(<code>ReentrantLock</code>)으로 요청을 순차 처리하되, 잠금만으로 방지할 수 없는 이전 상태 기준 요청은 요청의 상태 버전과 서버의 현재 버전을 비교해 거절하도록 설계</li>
+      <li>동일한 상태 버전의 요청 20건을 동시에 전송하는 테스트를 10회 반복해 매회 1건만 적용되고 나머지 19건은 거절되며 칩 총량이 보존됨을 확인</li>
+    </ol>
+
+    <figure class="fig" data-island="seg">
+      <div class="seg-group" role="tablist" aria-label="동시 요청 처리 방식">
+        <span class="seg-pill" aria-hidden="true"></span>
+        <button type="button" role="tab" id="tab-problem" aria-controls="panel-problem" aria-selected="true">문제 상황</button>
+        <button type="button" role="tab" id="tab-lock" aria-controls="panel-lock" aria-selected="false">잠금만</button>
+        <button type="button" role="tab" id="tab-version" aria-controls="panel-version" aria-selected="false">잠금 + 버전 비교</button>
+      </div>
+
+      <div class="seg-panel" id="panel-problem" role="tabpanel" aria-labelledby="tab-problem">
+        <ol class="trace">
+          <li><span>요청 A · 기준 v12</span><span class="ok">적용 → 서버 v13</span></li>
+          <li><span>요청 B · 기준 v12</span><span class="warn">적용됨 (이전 상태 기준)</span></li>
+        </ol>
+        <p>두 요청이 동시에 들어오면, A가 상태를 바꾼 뒤에도 이전 상태를 기준으로 만든 B가 적용될 수 있습니다.</p>
+      </div>
+
+      <div class="seg-panel" id="panel-lock" role="tabpanel" aria-labelledby="tab-lock">
+        <ol class="trace">
+          <li><span>요청 A · 기준 v12</span><span class="ok">순차 처리 → 서버 v13</span></li>
+          <li><span>요청 B · 기준 v12</span><span class="warn">순차 처리되지만 적용됨</span></li>
+        </ol>
+        <p>방 단위 잠금은 요청을 한 번에 하나씩 처리하게 만들지만, B가 이미 지난 상태를 기준으로 만들어졌다는 사실은 막지 못합니다.</p>
+      </div>
+
+      <div class="seg-panel" id="panel-version" role="tabpanel" aria-labelledby="tab-version">
+        <ol class="trace">
+          <li><span>요청 A · 기준 v12</span><span class="ok">버전 일치 → 적용, 서버 v13</span></li>
+          <li><span>요청 B · 기준 v12</span><span class="bad">v12 ≠ v13 → 거절</span></li>
+        </ol>
+        <div class="dots" aria-label="20건 중 1건 적용, 19건 거절">
+          <i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <p>동일 상태 버전 요청 20건 동시 전송 테스트(10회 반복): 매회 1건 적용, 19건 거절, 칩 총량 보존.</p>
+      </div>
+
+      <figcaption>버전 번호(v12, v13)는 설명을 위한 개념 예시입니다.</figcaption>
+    </figure>
+  </section>
+
+  <section id="deploy-hold" data-toc="배포 보류">
+    <h2>자동 배포로 인한 게임 상태 유실 방지 정책 도입</h2>
+    <ol class="points">
+      <li>자동 배포 시 서버 메모리에 저장된 진행 중인 게임 상태가 유실될 수 있는 문제 발견</li>
+      <li>진행 중인 게임이 있으면 배포를 보류하되, 상태 확인 중 새 게임이 시작되는 경쟁 조건을 방지하기 위해 배포 준비 시 신규 게임 시작을 먼저 차단하도록 설계</li>
+      <li>게임 시작과 배포 준비를 동시에 요청하는 테스트를 100회 반복해 두 요청이 함께 허용된 사례가 없음을 검증</li>
+      <li>실제 운영 환경에서도 게임 진행 중 배포가 보류되어 게임이 중단되지 않음을 확인</li>
+    </ol>
+  </section>
+
+  <section id="cache" class="offscreen" data-toc="캐시 정책">
+    <h2>배포 후 최신 버전 미반영 문제 해결</h2>
+    <ol class="points">
+      <li>배포 후에도 모바일 웹에서 이전 버전이 표시되는 문제 발견</li>
+      <li>일반 탭에서는 이전 버전, 시크릿 탭에서는 최신 버전이 표시되는 점을 확인해 브라우저 캐시 문제로 원인 범위를 좁힘</li>
+      <li>Nginx에서 HTML·서비스 워커는 캐시를 재검증(<code>no-cache</code>)하고, 파일명에 해시가 포함된 JS·CSS는 캐시를 유지하도록 리소스별 캐시 정책 개선</li>
+      <li>이미 열린 화면도 최신 버전으로 갱신할 수 있도록 새 버전 감지 및 새로고침 안내 기능 구현</li>
+      <li>모바일 환경에서 신규 접속 시 최신 버전이 표시되고, 기존 화면도 새로고침 안내를 통해 최신 버전으로 갱신됨을 확인</li>
+    </ol>
+  </section>
+
+</main>
+<!-- @end active="projects" -->

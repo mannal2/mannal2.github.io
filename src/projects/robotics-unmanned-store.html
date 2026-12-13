@@ -1,0 +1,49 @@
+<!-- @head title="무인 매점 음성 주문·피킹 로봇 시스템 — {{name}}" description="음성 주문을 받아 로봇팔이 상품을 집어 전달하는 무인 매점 프로토타입" -->
+<main class="page prose">
+
+  <a class="back enter" style="--delay: 0ms" href="/">← 돌아가기</a>
+
+  <section id="overview" data-toc="개요" style="margin-top: 0">
+    <header class="case-head">
+      <h1 style="view-transition-name: case-title-robotics-unmanned-store">무인 매점 음성 주문·피킹 로봇 시스템</h1>
+      <p class="meta enter" style="--delay: 40ms">7인 팀 · 2026.05 – 2026.06</p>
+    </header>
+    <p class="lead enter" style="--delay: 40ms">음성 주문을 받아 로봇팔이 상품을 집어 전달하는 무인 매점 프로토타입입니다. 카메라로 상품 위치를 찾고, 스마트폰 바코드 스캐너로 주문 상품과의 일치 여부를 확인합니다.</p>
+    <dl class="facts enter" style="--delay: 90ms">
+      <dt>기간</dt><dd>2026.05 – 2026.06</dd>
+      <dt>구성</dt><dd>7인 팀</dd>
+      <dt>담당</dt><dd>바코드 스캔을 위한 로봇팔 제어, 스마트폰 스캐너 앱 개발, 앱-서버-로봇 간 통신 구현</dd>
+      <dt>기술</dt><dd>Python, ROS 2 Humble, MoveIt2, Flutter(Dart), FastAPI</dd>
+      <dt>하드웨어</dt><dd>두산 M0609 로봇팔, 인텔 RealSense 카메라, OnRobot RG2 그리퍼</dd>
+    </dl>
+  </section>
+
+  <section id="regrip" class="enter" style="--delay: 150ms" data-toc="재파지">
+    <h2>로봇팔 관절 회전 한계를 파지 방식 전환으로 해결해 바코드 스캔 성공률 98.3% 달성</h2>
+    <ol class="points">
+      <li>수평 파지 시 손목 관절의 회전 한계로 일부 상품의 바코드를 스캐너 방향으로 돌릴 수 없는 문제 파악</li>
+      <li>마지막 손목 관절의 회전 범위를 활용하고자 상품을 내려놓은 뒤 수직으로 다시 잡는 방안을 도출하고, 내려놓을 때 생기는 위치·각도 편차에 대응하기 위해 Depth 카메라로 재파지 위치를 특정하는 방식 제안</li>
+      <li>수직으로 다시 잡힌 상품을 스캐너 앞으로 이동한 뒤 회전시키는 동작을 구현하고, 회전 간격(10, 15, 20, 30도)을 비교해 스캔 시간과 인식률의 균형을 고려한 15도 채택</li>
+      <li>상품 6종을 각 10회 반복 시험해 60회 중 59회(98.3%) 스캔 성공</li>
+    </ol>
+  </section>
+
+  <section id="ean13" data-toc="인식값 검증">
+    <h2>Flutter 스캐너 앱의 바코드 인식값 이중 검증으로 미등록 오판정 해결</h2>
+    <ol class="points">
+      <li>캔 상품 스캔 시 DB에 등록되어 있음에도 '미등록 상품'으로 표시되는 문제 발생</li>
+      <li>DB의 바코드 값이 정확함을 확인한 뒤 스캐너 인식값을 점검해, 13자리 바코드가 11, 12자리로 인식되어 상품 조회에 사용되는 것이 오판정의 원인임을 파악</li>
+      <li>바코드 인식 형식을 EAN-13으로 제한하고 정규표현식으로 13자리 숫자 여부를 검증해, 불완전한 인식값의 서버 전송 차단</li>
+    </ol>
+  </section>
+
+  <section id="pipeline" class="offscreen" data-toc="앱-서버-로봇">
+    <h2>스캐너 앱-FastAPI-ROS 2 연동으로 바코드 기반 로봇 동작 제어</h2>
+    <ol class="points">
+      <li>스마트폰에서 인식한 바코드 값을 FastAPI 서버를 통해 ROS 2 토픽으로 전달하는 데이터 경로 설계·구현</li>
+      <li>수신한 바코드 값으로 주문 상품과 파지 상품의 일치 여부를 검증하고, 결과에 따른 후속 동작 제어 로직 구현</li>
+    </ol>
+  </section>
+
+</main>
+<!-- @end active="projects" -->

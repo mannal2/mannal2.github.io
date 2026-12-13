@@ -1,0 +1,80 @@
+<!-- @head title="{{name}} — 포트폴리오" description="{{name}}의 프로젝트와 글을 모은 포트폴리오입니다." -->
+<main class="page home">
+
+  <section id="intro" class="intro" data-toc="소개">
+    <h1 class="enter" style="--delay: 0ms">{{name}}</h1>
+    <p class="role enter" style="--delay: 40ms">{{role}}</p>
+    <p class="bio enter" style="--delay: 40ms">짧은 소개를 두세 문장으로 적습니다. 어떤 문제를 즐겨 다루는지, 어떤 방식으로 일하는지를 적으면 아래 프로젝트와 자연스럽게 이어집니다. (자리표시 문구)</p>
+  </section>
+
+  <section id="projects" class="enter" style="--delay: 90ms" data-toc="프로젝트">
+    <h2 class="label">프로젝트</h2>
+    <div class="spring-list">
+      <div class="spring-highlight" aria-hidden="true"></div>
+      <ul>
+        <li>
+          <a class="row" href="/projects/poker-chip-manager.html">
+            <span class="row-title" style="view-transition-name: case-title-poker-chip-manager">텍사스 홀덤 칩 관리 웹앱</span>
+            <time class="row-meta">2026.10 – 11</time>
+            <span class="row-desc">오프라인 텍사스 홀덤 플레이에 필요한 칩, 베팅 금액 및 승자 정산을 관리하는 웹앱</span>
+          </a>
+        </li>
+        <li>
+          <a class="row" href="/projects/robotics-unmanned-store.html">
+            <span class="row-title" style="view-transition-name: case-title-robotics-unmanned-store">무인 매점 음성 주문·피킹 로봇 시스템</span>
+            <time class="row-meta">2026.05 – 06</time>
+            <span class="row-desc">음성 주문을 받아 로봇팔이 상품을 집어 전달하는 무인 매점 프로토타입</span>
+          </a>
+        </li>
+        <li>
+          <a class="row" href="/projects/ssutudy.html">
+            <span class="row-title" style="view-transition-name: case-title-ssutudy">학교 포털 연동 Android 학습관리 앱</span>
+            <time class="row-meta">2024.11 – 12</time>
+            <span class="row-desc">학교 포털과 연동해 수강 강의를 자동 등록하고, 일정·할 일·친구·공부시간을 관리하는 앱</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="writing" class="enter" style="--delay: 150ms" data-toc="글">
+    <h2 class="label">글</h2>
+    <div class="spring-list">
+      <div class="spring-highlight" aria-hidden="true"></div>
+      <ul>
+        <li>
+          <a class="row" href="/writing/template.html">
+            <span class="row-title" style="view-transition-name: case-title-writing-template">글 페이지 템플릿</span>
+            <time class="row-meta">2026.12</time>
+            <span class="row-desc">글 페이지의 본문, 인라인 코드, 코드 블록 형식을 보여 주는 자리표시 글입니다.</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="principles" class="offscreen" data-toc="일하는 방식">
+    <h2 class="label">일하는 방식</h2>
+    <ul class="plain">
+      <li><strong>원칙 제목 하나</strong><span>이 원칙이 실제 프로젝트에서 어떻게 드러났는지 한 문장으로 적습니다. (자리표시)</span></li>
+      <li><strong>원칙 제목 둘</strong><span>프로젝트 상세 페이지의 사례와 연결되는 문장을 적습니다. (자리표시)</span></li>
+      <li><strong>원칙 제목 셋</strong><span>과장 없이, 확인할 수 있는 행동으로 적습니다. (자리표시)</span></li>
+    </ul>
+  </section>
+
+  <section id="stack" class="offscreen" data-toc="기술 스택">
+    <h2 class="label">기술 스택</h2>
+    <table class="hairline-table">
+      <tbody>
+        <tr><th scope="row">프론트엔드</th><td>React, TypeScript</td><td class="meta">칩 관리</td></tr>
+        <tr><th scope="row">모바일</th><td>Flutter(Dart), Android(Java)</td><td class="meta">무인 매점 · 학습관리</td></tr>
+        <tr><th scope="row">백엔드</th><td>Java, Spring Boot, WebSocket, FastAPI</td><td class="meta">칩 관리 · 무인 매점</td></tr>
+        <tr><th scope="row">로보틱스</th><td>Python, ROS 2 Humble, MoveIt2</td><td class="meta">무인 매점</td></tr>
+        <tr><th scope="row">인프라</th><td>Docker, Nginx, GitHub Actions, AWS EC2</td><td class="meta">칩 관리</td></tr>
+        <tr><th scope="row">데이터</th><td>Firebase Firestore</td><td class="meta">학습관리</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+<!-- @end active="home" -->
