@@ -145,6 +145,20 @@ document.addEventListener('click', (e) => {
   });
 });
 
+// ---- Dock mail: copy the address instead of opening a mail app (mailto stays as no-JS fallback) ----
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-copy]');
+  if (!a || !navigator.clipboard) return;
+  e.preventDefault();
+  const tip = a.querySelector('.dock-tip');
+  navigator.clipboard.writeText(a.dataset.copy).then(() => {
+    tip.textContent = '메일 주소 복사됨';
+    a.classList.add('is-copied');
+    clearTimeout(a.t);
+    a.t = setTimeout(() => { a.classList.remove('is-copied'); tip.textContent = '메일'; }, 1600);
+  });
+});
+
 // ---- Islands: load heavier interactions only when they approach the viewport ----
 const io = new IntersectionObserver((entries) => entries.forEach((e) => {
   if (!e.isIntersecting) return;

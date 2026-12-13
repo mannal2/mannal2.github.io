@@ -357,10 +357,11 @@ html.js [data-island]:not(.is-ready) .seg-panel ~ .seg-panel { display: none; }
   transition: opacity 0.15s ease, transform 0.25s var(--ease);
 }
 .dock-item:hover .dock-tip,
-.dock-item:focus-visible .dock-tip { opacity: 1; transform: translate(-50%, 0); }
+.dock-item:focus-visible .dock-tip,
+.dock-item.is-copied .dock-tip { opacity: 1; transform: translate(-50%, 0); }
 @media (pointer: coarse) {
   .dock-item:hover { background: none; }
-  .dock-item:hover .dock-tip { opacity: 0; }
+  .dock-item:hover:not(.is-copied) .dock-tip { opacity: 0; }
 }
 
 /* ==========================================================================

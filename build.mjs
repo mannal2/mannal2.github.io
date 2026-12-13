@@ -68,10 +68,10 @@ const end = ({ active = "home" }) => `<footer class="page page-footer">
 <nav class="dock" aria-label="주요 메뉴">
 ${dockItem("home", "홈", "/", active)}
 ${dockItem("projects", "프로젝트", "/#projects", active)}
-${dockItem("writing", "글", "/#writing", active)}
+${/* 글 섹션을 열면 주석 해제: dockItem("writing", "글", "/#writing", active) */ ""}
 <span class="dock-sep" aria-hidden="true"></span>
 ${dockItem("github", "GitHub", SITE.github, active, true)}
-${dockItem("mail", "메일", "mailto:" + SITE.email, active)}
+${dockItem("mail", "메일", "mailto:" + SITE.email, active).replace("<a ", `<a data-copy="${esc(SITE.email)}" `)}
 </nav>
 </body>
 </html>`;
