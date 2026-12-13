@@ -157,6 +157,21 @@ html:not(.js) .row:hover { background: var(--fill); }
 .back:hover { color: var(--ink); }
 
 .case-head { margin-top: 28px; }
+.case-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.case-links { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.prose .icon-link {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+}
+.prose .icon-link:hover { color: var(--ink); background: var(--fill); border-color: var(--line-strong); }
+.prose .icon-link svg { width: 16px; height: 16px; }
 .case-head .meta { margin-top: 8px; }
 .lead { margin-top: 24px; color: var(--ink-2); }
 
