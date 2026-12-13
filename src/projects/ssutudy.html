@@ -1,39 +1,193 @@
-<!-- @head title="학교 포털 연동 Android 학습관리 앱 — {{name}}" description="학교 포털과 연동해 수강 강의를 자동 등록하고, 일정·할 일·친구·공부시간을 관리하는 앱" -->
+<!-- @head title="학교 포털 연동 Android 학습관리 앱 — {{name}}" description="숭실대학교 포털 유세인트에서 수강 강의를 불러와 캘린더에 자동으로 등록하고 개인과 그룹의 할 일을 관리하는 Android 앱 SsuTudy" -->
 <main class="page prose">
 
   <a class="back enter" style="--delay: 0ms" href="/">← 돌아가기</a>
 
   <section id="overview" data-toc="개요" style="margin-top: 0">
     <header class="case-head">
-      <h1 style="view-transition-name: case-title-ssutudy">학교 포털 연동 Android 학습관리 앱</h1>
+      <div class="case-title-row">
+        <h1 style="view-transition-name: case-title-ssutudy">학교 포털 연동 Android 학습관리 앱</h1>
+        <div class="case-links">
+          <a class="icon-link" href="https://youtu.be/U1uBA7st3HA" target="_blank" rel="noopener" aria-label="시연 영상 (YouTube)" title="시연 영상 (YouTube)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="m10 9.5 5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg>
+          </a>
+          <a class="icon-link" href="https://github.com/mannal2/SsuTudy" target="_blank" rel="noopener" aria-label="GitHub 저장소" title="GitHub 저장소">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.5.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.81 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.25C22 6.59 17.52 2 12 2z"/></svg>
+          </a>
+        </div>
+      </div>
       <p class="meta enter" style="--delay: 40ms">3인 팀, 팀장 · 2024.11 – 2024.12</p>
     </header>
-    <p class="lead enter" style="--delay: 40ms">학교 포털과 연동해 수강 강의를 자동 등록하고, 일정·할 일·친구·공부시간을 관리하는 앱입니다.</p>
+    <p class="lead enter" style="--delay: 40ms">SsuTudy는 숭실대학교 학생을 위한 Android 학습관리 앱입니다. 학교 포털인 유세인트에 로그인하면 이번 학기 수업 일정이 앱 캘린더에 자동으로 등록됩니다. 학생은 수업 일정을 확인하면서 개인 과제와 그룹 과제를 함께 관리할 수 있습니다.</p>
     <dl class="facts enter" style="--delay: 90ms">
       <dt>기간</dt><dd>2024.11 – 2024.12</dd>
       <dt>구성</dt><dd>3인 팀, 팀장</dd>
-      <dt>담당</dt><dd>포털 로그인·수강 강의 수집, 친구 요청·목록, 공부시간 기록·랭킹</dd>
-      <dt>기술</dt><dd>Java, Android, Firebase Firestore</dd>
+      <dt>담당</dt><dd>유세인트 로그인 연동, 수강 강의 수집·저장, 친구 요청 전송과 목록 조회, 공부시간 측정·기록, 친구별 총 공부시간 순위와 과목별 랭킹</dd>
+      <dt>기술</dt><dd>Android, Java, WebView, JavaScript, Firebase Firestore</dd>
     </dl>
   </section>
 
-  <section id="portal" class="enter" style="--delay: 150ms" data-toc="강의 수집">
-    <h2>공식 API가 없는 학교 포털의 요청·응답을 분석해 수강 강의 자동 수집 구현</h2>
-    <ol class="points">
-      <li>WebView로 포털에 로그인한 후 강의 목록의 HTML을 파싱하려 했으나, HTML에 강의 데이터가 포함되지 않아 추출 실패</li>
-      <li>네트워크 요청을 분석해 강의 데이터가 별도 Ajax 응답으로 전달됨을 확인하고, HTML 대신 해당 응답을 수집</li>
-      <li>수집한 응답에서 강의명·요일·시간을 정규표현식으로 추출해 Firestore에 저장</li>
-      <li>최초 포털 로그인만으로 수강 강의 일정이 자동 등록되도록 구현해 시간표 수동 입력 과정 제거</li>
-    </ol>
+  <section id="system" class="enter" style="--delay: 150ms" data-toc="시스템과 역할">
+    <h2>주요 기능과 단계별 담당 범위</h2>
+    <p>세 명이 기능을 나눠 개발하고 Firestore로 데이터를 공유했습니다. 저는 강의명과 요일별 수업 시간을 어떤 필드에 저장할지 정하고, <strong>강의 데이터 구조를 캘린더 담당 팀원에게 전달했습니다.</strong></p>
+
+    <figure class="fig" aria-label="강의 일정 등록, 친구 추가, 공부시간 기록과 랭킹의 단계별 담당자">
+      <div class="pipe-legend">
+        <span><i class="is-mine" aria-hidden="true"></i>직접 구현</span>
+        <span><i aria-hidden="true"></i>팀원 담당</span>
+      </div>
+      <div class="pipe">
+        <div class="pipe-stage">
+          <div class="pipe-head"><strong>강의 일정 자동 등록</strong></div>
+          <p class="pipe-sub">제가 WebView에서 수집해 저장한 강의 정보를 팀원이 학기 기간과 수업 요일에 맞춰 날짜별 일정으로 변환했습니다.</p>
+          <div class="pipe-steps">
+            <span class="pipe-node is-mine">로그인</span><span class="pipe-arrow" aria-hidden="true">→</span>
+            <span class="pipe-node is-mine">강의 수집</span><span class="pipe-arrow" aria-hidden="true">→</span>
+            <span class="pipe-node">일정 등록</span>
+          </div>
+        </div>
+        <div class="pipe-stage">
+          <div class="pipe-head"><strong>친구 추가와 목록 표시</strong></div>
+          <p class="pipe-sub">저는 학번으로 친구 요청을 보내고, 상대가 수락한 뒤 친구 정보를 조회해 목록에 표시하는 기능을 구현했습니다. 팀원은 받은 요청을 수락하는 기능을 맡았습니다.</p>
+          <div class="pipe-steps">
+            <span class="pipe-node is-mine">요청 전송</span><span class="pipe-arrow" aria-hidden="true">→</span>
+            <span class="pipe-node">수락</span><span class="pipe-arrow" aria-hidden="true">→</span>
+            <span class="pipe-node is-mine">목록 조회</span>
+          </div>
+        </div>
+        <div class="pipe-stage">
+          <div class="pipe-head"><strong>공부시간 기록과 랭킹</strong></div>
+          <p class="pipe-sub">과목별로 공부시간을 측정하고 기록하는 스톱워치를 구현했습니다. 친구끼리는 총 공부시간으로, 같은 과목을 듣는 학생끼리는 해당 과목의 공부시간으로 순위를 매겼습니다.</p>
+          <div class="pipe-steps">
+            <span class="pipe-node is-mine">시간 측정</span><span class="pipe-arrow" aria-hidden="true">→</span>
+            <span class="pipe-node is-mine">기록</span><span class="pipe-arrow" aria-hidden="true">→</span>
+            <span class="pipe-node is-mine">순위 표시</span>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="portal" data-toc="강의 수집">
+    <h2>공식 API가 없는 학교 포털에서 수강 강의 수집하기</h2>
+    <p>유세인트에 로그인하면 이번 학기 강의가 앱 캘린더에 자동으로 등록되도록 만들고 싶었습니다. 그러려면 수강 내역에서 강의명과 수업 시간을 가져와야 했는데, 당시 학교에서 제공하는 수강 내역 조회용 공식 API가 없었습니다.</p>
+
+    <h3>로그인과 강의 수집을 학생의 기기에서 처리한 이유</h3>
+    <p>별도 서버가 학생을 대신해 포털에 로그인하려면 그 서버에도 학번과 비밀번호를 보내야 했습니다. 계정 정보를 전달하는 곳을 유세인트로 한정하고 싶어 Android의 <code>WebView</code>에서 직접 로그인하는 방식을 택했습니다.</p>
+    <p>페이지가 열릴 때마다 <code>onPageFinished</code>에서 현재 단계를 확인하고 JavaScript로 로그인 정보 입력과 버튼 클릭을 처리했습니다. 메뉴를 눌러 수강 내역으로 이동하는 과정이 뜻대로 동작하지 않아, 로그인 후에는 수강신청내역 조회 화면의 주소를 직접 열었습니다.</p>
+
+    <h3>학생 이름은 읽히는데 강의 목록은 왜 보이지 않았을까?</h3>
+    <p>로그인 후 페이지의 <code>innerHTML</code>을 읽어 학생 이름을 가져올 수 있었습니다. 같은 방법으로 수강 내역을 읽었더니 화면에 보이던 강의가 HTML에 없었습니다. <strong>강의 정보가 언제 도착하는지</strong> 확인하려고 개발자 도구의 Network 탭을 열고 수강 내역 화면을 다시 불러왔습니다.</p>
+    <p>요청별 응답을 살펴보니 강의 목록은 페이지를 불러온 뒤 별도의 Ajax 요청을 통해 들어왔습니다. 이 응답이 도착하는 순간에 본문을 받아 오면 앱에서도 강의 정보를 확보할 수 있겠다고 판단했습니다.</p>
+
+    <figure class="fig" data-island="seg">
+      <div class="seg-group" role="tablist" aria-label="강의 데이터를 읽는 방식 비교">
+        <span class="seg-pill" aria-hidden="true"></span>
+        <button type="button" role="tab" id="tab-html" aria-controls="panel-html" aria-selected="true">HTML 파싱</button>
+        <button type="button" role="tab" id="tab-ajax" aria-controls="panel-ajax" aria-selected="false">Ajax 응답 수집</button>
+      </div>
+      <div class="seg-panel" id="panel-html" role="tabpanel" aria-labelledby="tab-html">
+        <div class="pipe-steps">
+          <span class="pipe-node">WebView</span><span class="pipe-arrow" aria-hidden="true">→</span>
+          <span class="pipe-node is-mine">innerHTML</span><span class="pipe-arrow" aria-hidden="true">→</span>
+          <span class="pipe-node">검색</span>
+        </div>
+        <dl class="facts">
+          <dt>학생 이름</dt><dd>로그인 후 읽은 HTML에서 추출했습니다.</dd>
+          <dt>강의 목록</dt><dd>수강 내역 화면에서 읽은 HTML에는 강의 정보가 없었습니다.</dd>
+        </dl>
+      </div>
+      <div class="seg-panel" id="panel-ajax" role="tabpanel" aria-labelledby="tab-ajax" hidden>
+        <div class="pipe-steps">
+          <span class="pipe-node">WebView</span><span class="pipe-arrow" aria-hidden="true">→</span>
+          <span class="pipe-node is-mine">XHR 응답</span><span class="pipe-arrow" aria-hidden="true">→</span>
+          <span class="pipe-node">Android</span>
+        </div>
+        <dl class="facts">
+          <dt>학생 이름</dt><dd>기존 HTML에서 계속 추출했습니다.</dd>
+          <dt>강의 목록</dt><dd>수강 내역 조회 요청이 완료되면 응답 본문을 앱으로 전달해 강의명과 시간을 추출했습니다.</dd>
+        </dl>
+      </div>
+    </figure>
+
+    <h3>WebView의 응답을 Android로 전달하는 방법</h3>
+    <p>포털에서 사용하는 <code>XMLHttpRequest</code>의 <code>open</code>을 감싸서 요청마다 <code>load</code> 이벤트 리스너를 등록했습니다. 원래의 <code>open</code>을 그대로 호출해 포털의 요청이 진행되도록 하고, 응답이 도착하면 JavaScript 브리지를 통해 본문을 Android로 넘겼습니다.</p>
+    <pre data-lang="js">
+      var originalXhrOpen = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function(method, url) {
+        this.addEventListener('load', function() {
+          Android.receiveAjaxResponse(this.responseText);
+        });
+        originalXhrOpen.apply(this, arguments);
+      };
+    </pre>
+    <p>위 코드는 <a target="_blank" rel="noopener" href="https://github.com/mannal2/SsuTudy/blob/ed12308bdd6197347e905d76d731c28ac746e963/app/src/main/java/com/example/ssutudy/LoginActivity.java#L98-L104">LoginActivity에서 실행한 JavaScript</a>입니다. Ajax 요청을 식별하고 구현 예시를 찾을 때 GPT의 도움을 받았습니다. 응답을 앱으로 전달하는 방식을 구상하고 WebView에 적용한 뒤, 필요한 강의 정보를 추출하는 로직은 제가 작성했습니다.</p>
+
+    <h3>강의 정보를 추출할 때 정규표현식을 선택한 이유</h3>
+    <p>Ajax 응답을 받은 뒤 HTML 파서와 JSON 파서로 강의명과 수업 시간을 추출해 봤지만, 두 방법 모두 원하는 값을 바로 얻기 어려웠습니다. 응답은 화면 일부를 갱신하는 XML이었고, 그 안의 <code>CDATA</code>에 수강 내역 표를 그리는 HTML이 문자열로 들어 있었습니다.</p>
+    <p>JSON 파서로는 이 응답을 읽을 수 없었습니다. HTML을 따로 읽어도 ‘과목명’과 ‘요일/시간(강의실)’은 표의 열 제목이어서 태그 이름만으로 각 강의의 값을 구분하기 어려웠습니다. 그래서 <strong>수강 내역에서 강의마다 반복되는 문자열 패턴</strong>을 찾아 필요한 값만 추출했습니다.</p>
+    <p>먼저 ‘비고’와 ‘본인 신청’을 기준으로 수강 내역이 담긴 구간을 좁혔습니다. 그 안에서 정규표현식으로 10자리 강의번호를 찾고, 이어지는 강의명과 수업 시간을 같은 강의로 묶었습니다. 이 방식은 포털의 표기 형식이 바뀌면 추출 패턴도 다시 확인해야 합니다.</p>
+
+    <h3>두 요일이 한 시간대를 공유하는 경우</h3>
+    <p>한 강의에 요일이 두 개 적혀 있어도 수업 시간은 한 번만 나올 수 있었습니다. 두 요일이 연달아 나오는 패턴을 먼저 검사하고, 일치하면 각 요일에 같은 시작·종료 시간을 붙였습니다. 두 항목은 한 강의의 <code>courseTime</code> 목록에 함께 저장했습니다.</p>
+    <figure class="fig study-demo" id="course-demo" data-island="study" aria-label="가상 강의의 정규표현식 추출 예시">
+      <div class="study-bar">
+        <strong>강의 추출 예시</strong>
+        <button type="button" data-prev aria-disabled="true">← 이전</button>
+        <button type="button" data-next>다음 →</button>
+      </div>
+      <div class="study-pane">
+        <div class="study-label"></div>
+        <pre class="study-data"></pre>
+      </div>
+      <figcaption aria-live="polite" aria-atomic="true">가상의 본인 신청 강의로 응답을 정리하는 과정을 보여 줍니다.</figcaption>
+    </figure>
+    <p style="margin-top: 16px">강의명과 강의실에 들어간 공백과 괄호, 가운뎃점은 HTML 엔티티로 전달되기도 했습니다. 예를 들어 <code>decodeHtml</code>에서 <code>.replace("&amp;#x20;", " ")</code>으로 공백을 복원했습니다. <a target="_blank" rel="noopener" href="https://github.com/mannal2/SsuTudy/blob/ed12308bdd6197347e905d76d731c28ac746e963/app/src/main/java/com/example/ssutudy/LoginActivity.java#L208-L295">요일별 시간 추출과 문자 복원 코드 보기</a></p>
+
+    <h3>유세인트 시간표와 대조한 결과</h3>
+    <p>에뮬레이터와 제 스마트폰에서 로그인 후 강의 목록이 표시되는지 확인했습니다. 앱에 수집된 강의명과 수업 요일·시간을 유세인트 화면과 직접 대조했습니다. 캘린더 담당 팀원은 제가 저장한 정보를 학기 기간에 맞춰 날짜별 일정으로 변환했습니다. 덕분에 학생은 처음 로그인할 때 강의마다 수업 시간을 직접 입력할 필요가 없어졌습니다.</p>
   </section>
 
   <section id="friends" data-toc="비동기 조회">
-    <h2>단계별 원인 추적으로 친구 목록의 비동기 조회 순서 문제 해결</h2>
-    <ol class="points">
-      <li>'친구 학번 목록 조회 → 친구 정보 조회' 2단계 구조로 친구 목록 화면을 구성하는 과정에서 빈 화면이 표시되는 문제 발생</li>
-      <li>Firestore에 친구 학번이 정상적으로 저장되어 있음을 확인한 뒤, 실행 로그를 분석해 1차 조회 완료 전에 2차 조회가 실행되는 문제를 파악</li>
-      <li>1차 조회 완료 콜백에서 학번 목록을 받아 2차 조회를 실행하도록 변경해 조회 순서 보장</li>
-    </ol>
+    <h2>친구를 추가했는데도 목록이 비어 있던 이유</h2>
+    <p>친구를 추가하고 친구 탭을 눌렀는데 목록이 비어 있었습니다. Firestore에서 친구 관계를 저장하는 <code>friends</code> 컬렉션을 확인해 보니 친구의 학번은 정상적으로 저장돼 있었습니다.</p>
+    <p>목록에 이름과 프로필을 표시하려면 먼저 친구들의 학번을 가져온 뒤, 그 학번으로 <code>users</code> 컬렉션을 조회해야 했습니다. 두 조회 사이에 로그를 남겨 보니 <strong>첫 번째 조회를 요청했지만 아직 학번을 받지 못한 시점에 두 번째 조회를 시도했다</strong>고 판단했습니다.</p>
+
+    <figure class="fig query-chart" aria-label="학번 수신 전후의 친구 정보 조회 시점 비교">
+      <strong>친구 정보를 언제 조회했을까?</strong>
+      <div class="query-plot">
+        <div class="query-scale"><span>학번 요청</span><b>학번 수신</b><span>시간 →</span></div>
+        <span>학번 조회</span>
+        <div class="query-track"><span class="query-wait">응답 대기</span></div>
+        <span>문제 당시</span>
+        <div class="query-track"><span class="query-event early"><b aria-hidden="true">×</b>조회 시도</span></div>
+        <span>수정 이후</span>
+        <div class="query-track"><span class="query-event ready"><b aria-hidden="true">✓</b>조회 시작</span></div>
+      </div>
+      <figcaption>수정 전에는 학번을 기다리는 중에 친구 정보를 조회해 목록이 비었습니다. 수정 후에는 학번을 받은 뒤에만 조회를 시작했습니다.</figcaption>
+    </figure>
+
+    <h3>친구 화면을 열기 전과 후로 조회를 나누다</h3>
+    <p>처음에는 한 화면에서 콜백을 중첩해 두 조회를 연결하려 했지만 원하는 순서로 동작하지 않았습니다. 그래서 친구 화면을 열기 전에 필요한 학번을 모두 준비하고, 화면이 열린 뒤에 친구 정보를 불러오도록 역할을 나눴습니다.</p>
+    <p>친구 탭을 누르면 <a href="https://github.com/mannal2/SsuTudy/blob/ed12308bdd6197347e905d76d731c28ac746e963/app/src/main/java/com/example/ssutudy/HomeActivity.java#L78-L97" target="_blank" rel="noopener">HomeActivity에서 학번을 조회</a>합니다. <code>addOnCompleteListener</code>의 완료 콜백에서 조회 성공을 확인한 뒤, 학번 목록을 <code>Intent</code>에 담아 친구 화면을 열었습니다.</p>
+    <p><a href="https://github.com/mannal2/SsuTudy/blob/ed12308bdd6197347e905d76d731c28ac746e963/app/src/main/java/com/example/ssutudy/FriendsActivity.java#L80-L112" target="_blank" rel="noopener">FriendsActivity에서는 전달받은 학번 목록</a>이 있으면 <code>whereIn</code>으로 친구 정보를 한 번에 조회했습니다. <strong>두 조회 모두 비동기로 실행하면서 첫 조회가 성공해야 다음 조회를 시작하도록</strong> 순서를 정했고, 수정 후 친구 목록이 정상적으로 표시되는 것을 확인했습니다.</p>
+
+    <h3>다시 구현한다면 친구 화면부터 열겠습니다</h3>
+    <p>당시에는 조회 순서를 맞추는 데 집중했습니다. 코드를 다시 보니 학번 조회가 끝날 때까지 사용자는 홈 화면에 머물게 됩니다. 네트워크가 느리면 탭을 눌러도 반응이 없는 것처럼 보일 수 있고, 조회가 실패하면 이유를 안내하지 못한 채 홈 화면에 남습니다.</p>
+    <p>프로젝트를 마친 뒤 Firestore 조회가 반환하는 <code>Task</code>의 <a href="https://developers.google.com/android/reference/com/google/android/gms/tasks/Task#continueWithTask(com.google.android.gms.tasks.Continuation)" target="_blank" rel="noopener"><code>continueWithTask()</code></a>를 알게 됐습니다. 첫 번째 작업이 끝나면 그 결과를 확인하고 다음 작업을 반환하는 방식으로, <strong>한 화면 안에서도 두 조회의 순서를 보장할 수 있습니다.</strong></p>
+    <p>지금이라면 친구 탭을 누르는 즉시 화면을 열고 로딩 상태를 표시하겠습니다. 학번 조회가 성공하고 목록에 학번이 있을 때만 친구 정보를 조회하겠습니다. 친구가 없으면 빈 목록을 안내하고, 어느 쪽 조회든 실패하면 같은 화면에서 다시 시도할 수 있게 하겠습니다.</p>
+
+    <figure class="fig query-chart" aria-label="현재 구현과 개선안의 화면 전환 시점 비교">
+      <strong>친구 탭을 누른 뒤 사용자가 보는 화면</strong>
+      <div class="query-plot screens">
+        <div class="query-scale"><span>탭 선택</span><b>학번 수신</b><span>조회 완료</span></div>
+        <span>현재 구현</span>
+        <div class="query-track"><span class="query-wait">홈 화면</span><span class="query-open">친구 화면</span></div>
+        <span>개선안</span>
+        <div class="query-track"><span class="query-open">친구 화면에서 로딩 표시</span></div>
+      </div>
+      <figcaption>개선안에서는 친구 화면을 여는 시점만 앞당깁니다. 학번을 받은 뒤 친구 정보를 조회하는 순서는 같습니다.</figcaption>
+    </figure>
   </section>
 
 </main>

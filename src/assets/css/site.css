@@ -182,6 +182,8 @@ html:not(.js) .row:hover { background: var(--fill); }
 
 .prose section { margin-top: 64px; scroll-margin-top: 72px; }
 .prose h2 { margin-bottom: 14px; }
+.prose h3 { margin: 32px 0 8px; font-size: var(--text-body); font-weight: 600; }
+.prose .code + p { margin-top: 16px; }
 .prose p + p { margin-top: 14px; }
 .prose a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 .prose a:hover { text-decoration-color: var(--ink); }
@@ -287,6 +289,79 @@ html.js [data-island]:not(.is-ready) .seg-panel ~ .seg-panel { display: none; }
 .pipe-node.is-mine { border-color: var(--ink); background: var(--ink); color: var(--bg); font-weight: 500; }
 .pipe-arrow { font-size: var(--text-meta); color: var(--ink-3); user-select: none; }
 .pipe-branch { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: var(--text-meta); color: var(--ink-3); }
+
+/* Both comparisons share the same boundary between the two queries. */
+.query-plot {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  align-items: center;
+  row-gap: 14px;
+  margin-top: 20px;
+  font-size: var(--text-meta);
+}
+.query-scale, .query-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+.query-scale { grid-column: 2; color: var(--ink-2); }
+.query-scale b { position: absolute; left: 50%; transform: translateX(-50%); color: var(--ink); font-weight: 600; }
+.query-scale span:last-child { text-align: right; }
+.query-track { height: 36px; background: linear-gradient(var(--line-strong),var(--line-strong)) center / 100% 1px no-repeat; }
+.query-track::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  bottom: 0;
+  border-left: 1px dashed var(--ink-2);
+}
+.query-track:last-child::before { bottom: -6px; }
+.query-track span { display: flex; align-items: center; justify-content: center; height: 100%; font-weight: 500; }
+.query-wait {
+  background: repeating-linear-gradient(-45deg, var(--fill) 0 4px, #e8e8ea 4px 5px);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px 0 0 6px;
+}
+.query-event { position: relative; justify-self: center; gap: 6px; padding: 0 10px; background: var(--surface); }
+.query-event b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: var(--text-heading); line-height: 1; }
+.query-event.early b { background: var(--bg); border: 1px solid var(--ink); }
+.query-event.ready { grid-column: 2; }
+.query-event.ready b, .query-open { background: var(--ink); color: var(--bg); }
+.query-open { border-radius: 0 6px 6px 0; }
+.query-open:only-child { grid-column: 1 / -1; border-radius: 6px; }
+.screens .query-track:last-child::before { border-color: var(--ink-2); bottom: 100%; }
+.query-chart figcaption { color: var(--ink-2); }
+@media (max-width: 440px) {
+  .fig.query-chart { padding: 14px 12px; }
+  .query-plot { grid-template-columns: 60px 1fr; }
+  .query-event { padding: 0 3px; gap: 3px; }
+}
+
+/* SsuTudy step-by-step example */
+.study-demo { font-size: var(--text-meta); scroll-margin-top: 64px; }
+.study-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; }
+.study-bar strong { margin-right: auto; font-size: var(--text-body); font-weight: 600; }
+.study-bar button { padding: 6px 12px; background: var(--ink); color: var(--bg); border: 0; border-radius: 20px; cursor: pointer; }
+.study-bar button[aria-disabled="true"] { background: var(--fill); color: var(--ink-3); cursor: default; }
+.study-pane { min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.study-label { padding: 10px 14px; color: var(--ink-2); border-bottom: 1px solid var(--line); }
+.study-data { margin: 0; padding: 16px; font: var(--text-meta)/1.65 var(--mono); min-height: 260px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
+.study-data mark {
+  background: #d9f5ee;
+  color: #07564f;
+  font-weight: 600;
+  border-radius: 3px;
+  box-decoration-break: clone;
+}
+.study-demo figcaption { color: var(--ink-2); min-height: 3.5em; }
+@media (max-width: 620px) {
+  .fig.study-demo { padding: 12px; }
+  .study-data { min-height: 340px; padding: 12px; }
+  .study-bar button { padding: 8px 10px; }
+}
 
 /* Grip comparison island inside .fig */
 .grip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
