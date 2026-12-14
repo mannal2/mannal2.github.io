@@ -12,6 +12,7 @@ const args = process.argv.slice(2);
 const WATCH = args.includes('--watch');
 const PORT = Number(args.find((a) => /^\d+$/.test(a))) || 4173;
 const TYPES = {
+  '.mp4': 'video/mp4',
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
 };

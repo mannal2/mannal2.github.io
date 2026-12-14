@@ -78,7 +78,7 @@
 
           <div class="pipe-stage is-mine">
             <div class="pipe-head"><strong>3. 로봇 실행 / 검증</strong><span class="pipe-tag">핵심 담당 구간</span></div>
-            <p class="pipe-sub">수직 파지 상품을 스캐너 앞으로 옮겨 바코드를 읽고 주문 상품과 대조해 배치합니다.</p>
+            <p class="pipe-sub">스캐너 앞에서 상품을 돌리다가 <code>scan_done</code>을 수신하면 다음 탐색 회전을 생략하고, 주문 바코드와의 일치 여부를 <code>Place</code>에 전달합니다.</p>
             <div class="pipe-steps">
               <span class="pipe-node is-mine">스캐너 앞 이동·15° 회전</span><span class="pipe-arrow" aria-hidden="true">→</span>
               <span class="pipe-node is-mine">앱 바코드 스캔 (Flutter · EAN-13)</span><span class="pipe-arrow" aria-hidden="true">→</span>
@@ -116,6 +116,10 @@
 
       <figcaption>전체 4단계 파이프라인에서 본인이 전담·공동 수행한 3단계 구간을 중심으로 정리한 흐름도입니다.</figcaption>
     </figure>
+    <figure class="fig">
+      <video controls playsinline muted preload="metadata" width="826" height="504" style="display: block; width: 100%; height: auto; border-radius: 10px" aria-label="로봇팔의 상품 재파지와 회전, 배치 시연" src="/assets/robotics-demo.mp4"></video>
+      <figcaption>로봇팔이 테이블 위의 상품을 위에서 다시 집고, 스캐너 앞에서 회전시킨 뒤 내려놓는 과정입니다.</figcaption>
+    </figure>
   </section>
 
   <!-- 2. 수직 재파지 제안과 Depth 위치 특정 -->
@@ -139,6 +143,7 @@
     <ol class="points">
       <li><strong>왜 30°를 상한으로 두었는가</strong>: 직육면체는 바코드가 4면 중 하나에 정확히 있어 90°씩 돌리는 것이 가장 빠릅니다. 반면 캔 같은 원기둥 상품은 바코드 각도가 고정되어 있지 않아 90°처럼 크게 회전하면 회전 간격 사이에 바코드가 빠져 스캔을 놓칠 수 있었습니다. 각도를 크게 잡는 것이 의미 없다고 판단해 30°를 상한으로 설정했습니다.</li>
       <li><strong>동일 조건 비교 및 15° 채택</strong>: 카메라 거리·회전 후 대기시간·상품 시작 방향을 동일하게 통제한 상태에서 네 각도를 비교했습니다. 10°는 가장 정확하지만 회전 횟수(360°당 36회)가 많아 가장 느렸고, 30°는 가장 빠르지만 간혹 실패했습니다. 20°는 90°와 딱 떨어지지 않아 직육면체 바코드가 간혹 인식되지 않았습니다. 90° 면 방향을 일정하게 거치면서도(<code>15° × 6 = 90°</code>) 속도와 정확도 균형이 맞은 <strong>15°</strong>를 최종 적용했습니다.</li>
+      <li><strong>바코드 수신 시 탐색 종료</strong>: 6축 관절을 15°씩 정방향과 역방향으로 왕복시키며 다음 회전 전에 <code>scan_done</code> 수신 여부를 확인했습니다. 회전 중에 바코드가 들어오면 해당 회전과 1.5초 대기를 마친 뒤 남은 탐색을 생략하고, 주문 바코드와 대조한 뒤 스캔 시작 자세로 복귀했습니다.</li>
       <li><strong>단독 스캔 검증(59/60회, 98.3%)</strong>: 최종 15° 방식으로 상품 6종을 각 10회 시험해 펩시 캔 9/10회, 나머지 5종 각 10/10회로 총 60회 중 59회 성공했습니다. 팀 전체 과정 성공률(58/60회, 약 96.7%)과는 별도 테스트입니다.</li>
       <li><strong>한계와 개선 방향</strong>: 코드상 스캔 대기 제한은 50초이며, 펩시 캔은 바코드가 카메라에 들어와도 인식되지 않는 경우가 관찰되었습니다. 스마트폰 카메라 대신 전용 바코드 스캐너를 도입하면 인식 대기와 반복 회전 시간을 크게 줄일 수 있을 것으로 봅니다.</li>
     </ol>
@@ -211,9 +216,9 @@
   <!-- 4. 스마트폰 스캐너 앱과 FastAPI–ROS 2 브리지 -->
   <section id="scanner-bridge" class="offscreen" data-toc="스캐너·연동">
     <h2>스마트폰 스캐너의 이중 검증과 FastAPI–ROS 2 브리지 설계</h2>
-    <p>전용 바코드 스캐너는 장비 비용과 메인 PC 유선 연결 제약이 있어, 무선 내부망에서 동작하는 <strong>Flutter 스마트폰 스캐너 앱</strong>을 전담 개발했습니다. 모바일 앱과 Python 기반 ROS 2 노드를 연결하기 위해 <strong>FastAPI 서버 자체를 ROS 2 노드로 띄워 중계</strong>하는 구조를 설계하고, 실제 연동 과정에서 드러난 불완전 바코드 오판정 문제를 차단했습니다.</p>
+    <p>전용 바코드 스캐너는 장비 비용과 메인 PC 유선 연결 제약이 있어, 무선 내부망에서 동작하는 <strong>Flutter 스마트폰 스캐너 앱</strong>을 전담 개발했습니다. 모바일 앱과 로봇을 연결하기 위해 <strong>FastAPI 서버 안에 ROS 2 브리지 노드를 생성</strong>하고, 실제 연동 과정에서 드러난 불완전 바코드 오판정 문제를 차단했습니다.</p>
     <ol class="points">
-      <li><strong>FastAPI–ROS 2 중계 구조 설계</strong>: AI로 최소 기능 서버를 먼저 만들어 내부 네트워크 통신 가능성을 확인한 뒤, 앱의 서버 IP 설정 기능과 요청·응답 규격을 정의했습니다. FastAPI 서버 안에 ROS 2 발행 노드(<code>fastapi_barcode_bridge</code>)를 구현해, 앱이 <code>/api/v1/scan</code>으로 보낸 등록 상품의 바코드를 <code>scan_done</code> 토픽으로 발행하도록 연결했습니다.</li>
+      <li><strong>FastAPI–ROS 2 중계 구조 설계</strong>: AI로 최소 기능 서버를 먼저 만들어 내부 네트워크 통신 가능성을 확인한 뒤, 앱의 서버 IP 설정 기능과 요청·응답 규격을 정의했습니다. HTTP 요청 처리와 ROS 2 콜백 처리를 병행하기 위해 별도 데몬 스레드에서 <code>rclpy.spin()</code>으로 <code>fastapi_barcode_bridge</code> 노드를 실행했습니다. 앱이 <code>/api/v1/scan</code>으로 보낸 바코드가 DB에 등록돼 있으면 이 노드를 통해 <code>scan_done</code> 토픽으로 발행했습니다.</li>
       <li><strong>11·12자리 오인식 원인 파악 및 이중 검증</strong>: 캔 상품 스캔 시 DB에 등록돼 있음에도 '미등록 상품'으로 뜨는 문제를 추적해, 앱 화면에 찍힌 숫자와 실물 바코드를 대조한 결과 13자리 바코드가 11·12자리로 인식된 채 그대로 서버에 전송되고 있음을 확인했습니다. 별도 QR 경로는 유지하되 상품 바코드 경로를 <code>EAN-13</code> 형식과 <code>RegExp(r'^\d{13}$')</code>으로 이중 제한해 불완전한 값의 전송을 막았습니다.</li>
       <li><strong>바코드 일치 판정 및 후속 배치 연결</strong>: <code>Scan</code> 노드에서 <code>scan_done</code>으로 수신한 바코드와 주문 상품 바코드의 일치 여부를 비교하도록 구현했고, 일치하면 판매대·불일치하거나 50초 내 인식하지 못하면 반품대로 옮기는 <code>Place</code> 동작을 팀원과 함께 완성했습니다.</li>
       <li><strong>검증과 한계</strong>: 필터 적용 후 바코드 일부를 가리고 스캔하는 부정 입력 시험에서 불완전한 값이 통과하지 않음을 확인했고, 앱 스캔이 실제 로봇 동작까지 이어짐을 검증했습니다. 다만 13자리 검증은 짧은 값 전송을 차단하는 범위이며 잘못된 13자리 오인식까지 모두 막지는 않고, 통신 단절 시 자동 재연결·복구 시나리오는 검증하지 않았습니다.</li>
