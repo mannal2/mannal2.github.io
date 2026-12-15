@@ -22,7 +22,7 @@
     <dl class="facts enter" style="--delay: 90ms">
       <dt>기간</dt><dd>2026.05 – 2026.06</dd>
       <dt>구성</dt><dd>7인 팀</dd>
-      <dt>담당</dt><dd>바코드 스캔·일치 검증 제어, 판매대·반품대 Place 공동 구현, 스마트폰 스캐너 앱 개발, FastAPI–ROS 2 연동</dd>
+      <dt>담당</dt><dd>바코드 스캔 제어, 스마트폰 스캐너 앱 개발, FastAPI–ROS 2 연동</dd>
       <dt>기술</dt><dd>Python, ROS 2 Humble, MoveIt2, Flutter(Dart), FastAPI</dd>
       <dt>하드웨어</dt><dd>두산 M0609 로봇팔, 인텔 RealSense D435 카메라, OnRobot RG2 그리퍼</dd>
     </dl>
@@ -31,12 +31,7 @@
   <!-- 1. 전체 시스템 흐름과 담당 구간 -->
   <section id="system" class="enter" style="--delay: 150ms" data-toc="시스템과 역할">
     <h2>전체 시스템 흐름과 담당 구간</h2>
-    <p>7인 팀이 구현한 시스템은 <strong>주문 입력 → 주문 해석·상품 판단 → 로봇 실행·검증 → 결과 반영</strong>의 4단계로 동작합니다. 전체 흐름 안에서 앞단 Pick 단계와의 인계 규약을 맞춘 뒤, 바코드 스캔·앱–서버–ROS 2 연동·일치 검증을 전담하고 판매대·반품대 배치(Place)를 공동으로 구현했습니다.</p>
-    <ol class="points">
-      <li><strong>단계 인계 협의</strong>: 매대에서 집은 상품을 수직 파지 상태로 인계받기로 앞단 팀원과 맞추고, 중앙 제어(Task Planner) 담당자와는 <code>Pick</code> 완료를 기다린 뒤 <code>Scan</code>을 호출하는 ROS 2 Action 연결을 협의했습니다.</li>
-      <li><strong>전담 구현 범위</strong>: 수직 파지 인계 후 스캐너 앞 이동·회전 제어(<code>Scan</code>), <code>Flutter</code> 스캐너 앱, <code>FastAPI</code>–<code>ROS 2</code>(<code>scan_done</code>) 중계, 주문–스캔 바코드 일치 검증 로직을 구현했습니다.</li>
-      <li><strong>공동 작업 범위</strong>: 관절 한계 대응을 위한 수직 재파지 시도(Depth 카메라 위치 특정 제안)에 참여했고, 초기 팀원 구현 이후 판매대·반품대 <code>Place</code> 동작도 함께 작업했습니다.</li>
-    </ol>
+    <p>저는 로봇이 집은 상품의 <strong>바코드를 스캔하고 주문과 대조하는 과정</strong>을 구현했습니다. 파지 제어 담당자와 인계 자세를 정하고, <code>Pick</code>이 끝나면 Task Planner가 <code>Scan</code>을 호출하도록 ROS 2 Action 규격을 맞췄습니다.</p>
 
     <figure class="fig" data-island="seg">
       <div class="seg-group" role="tablist" aria-label="시스템 흐름 보기 전환">
@@ -54,39 +49,39 @@
         <div class="pipe">
           <div class="pipe-stage">
             <div class="pipe-head"><strong>1. 주문 입력</strong><span class="pipe-tag">팀원</span></div>
-            <p class="pipe-sub">음성 또는 웹 키오스크로 주문을 시작합니다.</p>
+            <p class="pipe-sub">음성으로 주문을 시작합니다.</p>
             <div class="pipe-steps">
-              <span class="pipe-node">주문 시작 안내 (TTS)</span><span class="pipe-arrow" aria-hidden="true">→</span>
-              <span class="pipe-node">음성 인식 (Google STT)</span><span class="pipe-arrow" aria-hidden="true">→</span>
-              <span class="pipe-node">장바구니 접수 (React)</span>
+              <span class="pipe-node">주문 시작 안내</span><span class="pipe-arrow" aria-hidden="true">→</span>
+              <span class="pipe-node">음성 인식</span><span class="pipe-arrow" aria-hidden="true">→</span>
+              <span class="pipe-node">장바구니 접수</span>
             </div>
           </div>
 
           <div class="pipe-stage">
             <div class="pipe-head"><strong>2. 주문 해석 / 상품 판단</strong><span class="pipe-tag">팀원 · 일부 공동</span></div>
-            <p class="pipe-sub">목표 상품을 결정하고 재고와 위치를 판단해 집습니다.</p>
+            <p class="pipe-sub">목표 상품을 결정하고 재고와 위치를 확인해 집습니다.</p>
             <div class="pipe-steps">
-              <span class="pipe-node">상품명·수량 추출 (Gemini)</span><span class="pipe-arrow" aria-hidden="true">→</span>
+              <span class="pipe-node">상품명·수량 추출</span><span class="pipe-arrow" aria-hidden="true">→</span>
               <span class="pipe-node">주문 작업 생성</span><span class="pipe-arrow" aria-hidden="true">→</span>
               <span class="pipe-node">재고 확인</span><span class="pipe-arrow" aria-hidden="true">→</span>
-              <span class="pipe-node">처리 순서 결정 (Planner)</span><span class="pipe-arrow" aria-hidden="true">→</span>
-              <span class="pipe-node">상품 위치 탐색 (YOLO)</span><span class="pipe-arrow" aria-hidden="true">→</span>
-              <span class="pipe-node is-shared">상품 집기 · 수직 재파지 (MoveIt2 · RG2)</span>
+              <span class="pipe-node">처리 순서 결정 (Task Planner)</span><span class="pipe-arrow" aria-hidden="true">→</span>
+              <span class="pipe-node">상품 위치 탐색</span><span class="pipe-arrow" aria-hidden="true">→</span>
+              <span class="pipe-node is-shared">상품 집기 · 수직 재파지</span>
             </div>
-            <p class="pipe-branch">예외 분기: 재고 부족 → 1단계 재주문 안내 · 위치 미탐색 → 재탐색/보류 · 파지 완료 후 <code>Scan</code> Action으로 인계</p>
+            <p class="pipe-branch">예외 분기: 재고 부족 → 1단계 재주문 안내 , 위치 미탐색 → 재탐색/보류 , 파지 완료 후 <code>Scan</code> Action으로 인계</p>
           </div>
 
           <div class="pipe-stage is-mine">
             <div class="pipe-head"><strong>3. 로봇 실행 / 검증</strong><span class="pipe-tag">핵심 담당 구간</span></div>
-            <p class="pipe-sub">스캐너 앞에서 상품을 돌리다가 <code>scan_done</code>을 수신하면 다음 탐색 회전을 생략하고, 주문 바코드와의 일치 여부를 <code>Place</code>에 전달합니다.</p>
+            <p class="pipe-sub">바코드를 수신하면 회전을 멈추고 주문과 대조해 Task Planner에 결과를 반환합니다.</p>
             <div class="pipe-steps">
               <span class="pipe-node is-mine">스캐너 앞 이동·15° 회전</span><span class="pipe-arrow" aria-hidden="true">→</span>
-              <span class="pipe-node is-mine">앱 바코드 스캔 (Flutter · EAN-13)</span><span class="pipe-arrow" aria-hidden="true">→</span>
+              <span class="pipe-node is-mine">바코드 스캔 (FastAPI에 전송)</span><span class="pipe-arrow" aria-hidden="true">→</span>
               <span class="pipe-node is-mine">FastAPI → scan_done 발행</span><span class="pipe-arrow" aria-hidden="true">→</span>
               <span class="pipe-node is-mine">바코드 일치 검증</span><span class="pipe-arrow" aria-hidden="true">→</span>
               <span class="pipe-node is-shared">주문대 / 반품대 배치 (Place)</span>
             </div>
-            <p class="pipe-branch">검증 분기: 주문 상품과 일치 → 주문 위치 배치 · 불일치 또는 50초 내 미인식 → 반품 위치 배치</p>
+            <p class="pipe-branch">검증 분기: 주문 상품과 일치 → 주문대 배치 , 불일치 또는 50초 내 미인식 → 반품대 배치</p>
           </div>
 
           <div class="pipe-stage">
@@ -106,15 +101,12 @@
         <ol class="trace">
           <li><span>① Pick 인계 · <code>Scan</code> Action 수신</span><span class="ok">수직 파지 상태 확보</span></li>
           <li><span>② 스캐너 앞 이동 · 6축 15° 회전</span><span class="ok">바코드 탐색 (최대 50초)</span></li>
-          <li><span>③ Flutter 앱 · EAN-13 + 13자리 검사</span><span class="bad">11·12자리 전송 차단</span></li>
+          <li><span>③ Flutter 앱 · EAN-13 + 13자리 검사</span><span class="warn">11·12자리 전송 차단</span></li>
           <li><span>④ FastAPI <code>/api/v1/scan</code> → <code>scan_done</code></span><span class="ok">ROS 2 토픽 발행</span></li>
           <li><span>⑤ 주문 바코드 vs 스캔 바코드 비교</span><span class="ok">일치 / 불일치 판정</span></li>
-          <li><span>⑥ 판매대 · 반품대 이동 (공동 Place)</span><span class="ok">결과 반환 → 대시보드</span></li>
+          <li><span>⑥ 주문대 · 반품대 이동</span><span class="ok">결과 반환 → 대시보드</span></li>
         </ol>
-        <p>앞단 Pick과 뒷단 대시보드 사이에서 물리적 스캔 동작, 모바일–백엔드–ROS 2 데이터 경로, 일치 여부 판정과 최종 배치까지를 연결합니다.</p>
       </div>
-
-      <figcaption>전체 4단계 파이프라인에서 본인이 전담·공동 수행한 3단계 구간을 중심으로 정리한 흐름도입니다.</figcaption>
     </figure>
     <figure class="fig">
       <video controls playsinline muted preload="metadata" width="826" height="504" style="display: block; width: 100%; height: auto; border-radius: 10px" aria-label="로봇팔의 상품 재파지와 회전, 배치 시연" src="/assets/robotics-demo.mp4"></video>
@@ -124,13 +116,9 @@
 
   <!-- 2. 수직 재파지 제안과 Depth 위치 특정 -->
   <section id="regrip" data-toc="수직 재파지">
-    <h2>수평 파지의 스캔 사각지대를 수직 재파지와 Depth 위치 특정으로 해결</h2>
-    <p>준비한 상품은 직육면체나 원기둥 형태였고, 바코드는 윗면·아랫면이 아닌 <strong>옆면</strong>에 있었습니다. 옆면의 어느 위치에 바코드가 붙어 있느냐에 따라 수평 파지 상태에서는 로봇팔 관절의 회전 한계 때문에 스캐너 방향으로 돌릴 수 없는 경우가 발생했습니다.</p>
-    <ol class="points">
-      <li><strong>수직 재파지 전환 판단</strong>: 매대에서 잡은 상태로 바로 스캐너로 가기보다 바닥에 한 번 내려놓고 로봇팔을 수직으로 돌려 다시 잡아야, 스캐너 앞에서 마지막 6축 관절로 제품을 Z축 회전시키며 옆면 전체를 인식 범위에 넣을 수 있다고 판단했습니다.</li>
-      <li><strong>고정 위치 재파지 실패 발견</strong>: 처음에는 항상 같은 위치로 이동해 물건을 내려놓고, 같은 위치에서 수직 자세로 바꾼 뒤 바로 집도록 했습니다. 그러나 내려놓는 과정에서 상품 위치와 각도가 매번 조금씩 달라져 재파지에 실패하는 경우가 생겼습니다.</li>
-      <li><strong>Depth 카메라 위치·각도 특정 제안</strong>: 재파지 정확도를 높이기 위해 <strong>Depth 카메라로 바닥과 상품의 깊이 차이를 읽어 놓인 위치와 틀어진 각도를 특정</strong>하는 방식을 제안했습니다. 앞단 팀원과 함께 수직 재파지를 시도한 뒤 수직 파지 완료 상태로 제어를 인계받도록 맞추어 스캔이 원활하게 이어졌습니다.</li>
-    </ol>
+    <h2>수직 재파지로 스캔 사각지대 해소</h2>
+    <p>상품을 수평 형태로 잡으면 손목을 끝까지 돌려도 바코드가 보이지 않는 경우가 있었습니다. 스캐너 위치를 옮겨도 상품마다 바코드의 위치가 제각각이어서 스캔 사각지대는 발생했습니다. 그래서 <strong>내려놓고 위에서 수직 형태로 다시 잡아 회전시키는 방식</strong>을 시도했습니다.</p>
+    <p>상품을 내려놓을 때마다 위치와 방향이 달라져 고정 좌표로는 상품을 놓치기도 했습니다. 이때 <strong>Depth 카메라로 바닥과 상품의 깊이 차이를 측정해 위치와 각도를 찾자</strong>고 제안했습니다. 팀원과 같이 구현을 시도했고 먼저 구현에 성공한 팀원의 코드를 이용하여 재파지 기능을 완성하였습니다.</p>
     <figure class="fig" data-island="grip">
       <noscript><p class="muted">JavaScript를 켜면 수평 파지 유지와 수직 재파지의 3D 동작 비교를 확인할 수 있습니다.</p></noscript>
     </figure>
@@ -138,120 +126,178 @@
 
   <!-- 3. 회전 각도 비교와 15도 스캔 방식 채택 -->
   <section id="scan-angle" class="offscreen" data-toc="회전 각도">
-    <h2>후보 각도 상한 설정과 비교 실험을 통한 15도 스캔 채택 (98.3%)</h2>
-    <p>수직으로 잡은 상품을 스캐너 앞에서 6축 관절로 끊어서 회전시킬 때, 회전 간격이 작으면 인식률이 높지만 시간이 오래 걸리고, 크면 빠르지만 바코드를 놓칠 수 있습니다. 직육면체·원기둥 상품을 함께 다뤄야 하는 환경에 맞춰 후보 각도를 <strong>10°·15°·20°·30°</strong>로 좁혀 비교했습니다.</p>
-    <ol class="points">
-      <li><strong>왜 30°를 상한으로 두었는가</strong>: 직육면체는 바코드가 4면 중 하나에 정확히 있어 90°씩 돌리는 것이 가장 빠릅니다. 반면 캔 같은 원기둥 상품은 바코드 각도가 고정되어 있지 않아 90°처럼 크게 회전하면 회전 간격 사이에 바코드가 빠져 스캔을 놓칠 수 있었습니다. 각도를 크게 잡는 것이 의미 없다고 판단해 30°를 상한으로 설정했습니다.</li>
-      <li><strong>동일 조건 비교 및 15° 채택</strong>: 카메라 거리·회전 후 대기시간·상품 시작 방향을 동일하게 통제한 상태에서 네 각도를 비교했습니다. 10°는 가장 정확하지만 회전 횟수(360°당 36회)가 많아 가장 느렸고, 30°는 가장 빠르지만 간혹 실패했습니다. 20°는 90°와 딱 떨어지지 않아 직육면체 바코드가 간혹 인식되지 않았습니다. 90° 면 방향을 일정하게 거치면서도(<code>15° × 6 = 90°</code>) 속도와 정확도 균형이 맞은 <strong>15°</strong>를 최종 적용했습니다.</li>
-      <li><strong>바코드 수신 시 탐색 종료</strong>: 6축 관절을 15°씩 정방향과 역방향으로 왕복시키며 다음 회전 전에 <code>scan_done</code> 수신 여부를 확인했습니다. 회전 중에 바코드가 들어오면 해당 회전과 1.5초 대기를 마친 뒤 남은 탐색을 생략하고, 주문 바코드와 대조한 뒤 스캔 시작 자세로 복귀했습니다.</li>
-      <li><strong>단독 스캔 검증(59/60회, 98.3%)</strong>: 최종 15° 방식으로 상품 6종을 각 10회 시험해 펩시 캔 9/10회, 나머지 5종 각 10/10회로 총 60회 중 59회 성공했습니다. 팀 전체 과정 성공률(58/60회, 약 96.7%)과는 별도 테스트입니다.</li>
-      <li><strong>한계와 개선 방향</strong>: 코드상 스캔 대기 제한은 50초이며, 펩시 캔은 바코드가 카메라에 들어와도 인식되지 않는 경우가 관찰되었습니다. 스마트폰 카메라 대신 전용 바코드 스캐너를 도입하면 인식 대기와 반복 회전 시간을 크게 줄일 수 있을 것으로 봅니다.</li>
-    </ol>
+    <h2>회전 간격 비교로 15° 채택, 스캔 성공률 98.3%</h2>
+    <p>캔을 한 번에 많이 회전시키면 바코드가 스캐너 앞을 지나칠 수 있어 회전 간격을 30° 이내로 좁혔습니다. 상품 6종의 시작 방향, 카메라 거리, 대기 시간을 같게 두고 비교해 <strong>10°보다 덜 멈추면서 20°·30°보다 인식이 안정적인 15°</strong>를 선택했습니다.</p>
+    <p>6축 관절을 15°씩 회전하도록 구현했고 회전 도중 바코드를 수신하면 해당 회전과 1.5초 대기를 마친 뒤 남은 탐색을 생략하고 주문값과 대조했습니다.</p>
 
     <figure class="fig" data-island="seg">
       <div class="seg-group" role="tablist" aria-label="스캔 각도 비교 및 검증 보기">
         <span class="seg-pill" aria-hidden="true"></span>
-        <button type="button" role="tab" id="tab-angle-tradeoff" aria-controls="panel-angle-tradeoff" aria-selected="true">각도 트레이드오프</button>
+        <button type="button" role="tab" id="tab-angle-tradeoff" aria-controls="panel-angle-tradeoff" aria-selected="true">회전 간격 비교</button>
         <button type="button" role="tab" id="tab-angle-trials" aria-controls="panel-angle-trials" aria-selected="false">60회 검증 결과</button>
       </div>
 
       <div class="seg-panel" id="panel-angle-tradeoff" role="tabpanel" aria-labelledby="tab-angle-tradeoff">
-        <svg class="trade-svg" viewBox="0 0 560 210" role="img" aria-label="회전 각도별 스캔 속도와 포착률의 상대적 트레이드오프 개념도">
-          <line x1="68" y1="24" x2="68" y2="168" stroke="#d4d4d8" stroke-width="1"/>
-          <line x1="68" y1="168" x2="528" y2="168" stroke="#d4d4d8" stroke-width="1"/>
-          <line x1="68" y1="72" x2="528" y2="72" stroke="#f0f0f2" stroke-width="1"/>
-          <line x1="68" y1="120" x2="528" y2="120" stroke="#f0f0f2" stroke-width="1"/>
-          <text x="58" y="34" text-anchor="end" font-size="11" fill="#8c8c8c">높음</text>
-          <text x="58" y="166" text-anchor="end" font-size="11" fill="#8c8c8c">낮음</text>
-          <text x="20" y="98" text-anchor="middle" font-size="11" fill="#666666" transform="rotate(-90 20 98)">포착 안정성</text>
-          <text x="72" y="186" text-anchor="start" font-size="11" fill="#8c8c8c">느림 (정지 많음)</text>
-          <text x="526" y="186" text-anchor="end" font-size="11" fill="#8c8c8c">빠름 (정지 적음)</text>
-          <text x="298" y="201" text-anchor="middle" font-size="11" fill="#666666">회전 스캔 속도 (상대 경향)</text>
-
-          
-
-          <circle cx="118" cy="46" r="5" fill="#ffffff" stroke="#666666" stroke-width="2"/>
-          <text x="118" y="34" text-anchor="middle" font-size="12" font-weight="600" fill="#666666">10°</text>
-
-          <circle cx="236" cy="60" r="7" fill="#111111"/>
-          <text x="236" y="46" text-anchor="middle" font-size="12" font-weight="600" fill="#111111">15° (채택)</text>
-          <text x="236" y="80" text-anchor="middle" font-size="11" font-weight="500" fill="#111111">속도·인식 균형</text>
-
-          <circle cx="356" cy="108" r="5" fill="#ffffff" stroke="#666666" stroke-width="2"/>
-          <text x="356" y="96" text-anchor="middle" font-size="12" font-weight="600" fill="#666666">20°</text>
-
-          <circle cx="478" cy="134" r="5" fill="#ffffff" stroke="#666666" stroke-width="2"/>
-          <text x="478" y="122" text-anchor="middle" font-size="12" font-weight="600" fill="#666666">30°</text>
-        </svg>
-
+        <div class="scan-cost">
+          <strong>이론적 누적 대기 시간</strong> · 360° 기준, 매회 1.5초 대기
+          <ul>
+            <li>10° <span>36회</span><i style="width:100%"></i>54초</li>
+            <li class="is-picked">15° <span>24회</span><i style="width:66.67%"></i>36초</li>
+            <li>20° <span>18회</span><i style="width:50%"></i>27초</li>
+            <li>30° <span>12회</span><i style="width:33.33%"></i>18초</li>
+          </ul>
+          <strong>10° 대비 15°의 이론적 대기 시간은 33.3% 짧습니다(54초 → 36초).</strong>
+        </div>
         <table class="trade-table">
           <thead>
-            <tr><th scope="col">각도</th><th scope="col">360° 정지</th><th scope="col">90° 면 정렬</th><th scope="col">실험 관찰</th></tr>
+            <tr><th scope="col">간격</th><th scope="col">비교 시험에서 관찰한 차이</th></tr>
           </thead>
           <tbody>
-            <tr><td>10°</td><td>36회</td><td>9회 (일치)</td><td>정확도 최고, 스캔 시간 최장</td></tr>
-            <tr class="is-picked"><td>15° (채택)</td><td>24회</td><td>6회 (일치)</td><td>속도·정확도 균형, 59/60회 성공</td></tr>
-            <tr><td>20°</td><td>18회</td><td>4.5회 (어긋남)</td><td>직육면체 바코드 간혹 미인식</td></tr>
-            <tr><td>30°</td><td>12회</td><td>3회 (일치)</td><td>가장 빠르나 간혹 스캔 실패</td></tr>
+            <tr><td>10°</td><td>인식은 가장 안정적이었지만 시간도 가장 오래 걸림</td></tr>
+            <tr class="is-picked"><td>15°</td><td>탐색 시간을 줄이면서 안정적으로 인식해 채택</td></tr>
+            <tr><td>20°</td><td>직육면체 상품의 바코드를 간혹 놓침</td></tr>
+            <tr><td>30°</td><td>가장 빨랐지만 간혹 인식에 실패함</td></tr>
           </tbody>
         </table>
       </div>
 
       <div class="seg-panel" id="panel-angle-trials" role="tabpanel" aria-labelledby="tab-angle-trials" hidden>
-        <ul class="trial-list" aria-label="15도 스캔 단독 테스트 60회 결과">
+        <p>매대에서 상품을 집어 <strong>주문 바코드와 일치</strong>하면 성공으로 집계
+        <br>매 실험마다 모든 상품은 방향을 고정하여 매대에 배치</p>
+        <ul class="trial-list" aria-label="15도 스캔 시험 60회 결과">
           <li><span>빼빼로</span><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="trial-val">10/10</span></li>
           <li><span>칸초</span><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="trial-val">10/10</span></li>
           <li><span>초코파이</span><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="trial-val">10/10</span></li>
           <li><span>두유</span><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="trial-val">10/10</span></li>
           <li><span>포카리 스웨트</span><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="trial-val">10/10</span></li>
-          <li><span>펩시</span><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="trial-val">9/10</span></li>
+          <li><span>펩시 캔</span><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="trial-val">9/10</span></li>
         </ul>
-        <p>스캔 단독 테스트 합계 <strong>59/60회 (98.3%)</strong>. 펩시 캔 1회 실패 외 5종은 모두 10회 연속 인식에 성공했습니다.</p>
+        <p>펩시 캔은 <strong>바코드가 카메라에 보여도 읽히지 않는 경우</strong>가 1회 있었고 나머지 경우는 모두 성공하였습니다.</p>
       </div>
-
-      
+      <figcaption>15° 스캔 테스트 <strong>59/60회(98.3%)</strong> 성공</figcaption>
     </figure>
   </section>
 
-  <!-- 4. 스마트폰 스캐너 앱과 FastAPI–ROS 2 브리지 -->
-  <section id="scanner-bridge" class="offscreen" data-toc="스캐너·연동">
-    <h2>스마트폰 스캐너의 이중 검증과 FastAPI–ROS 2 브리지 설계</h2>
-    <p>전용 바코드 스캐너는 장비 비용과 메인 PC 유선 연결 제약이 있어, 무선 내부망에서 동작하는 <strong>Flutter 스마트폰 스캐너 앱</strong>을 전담 개발했습니다. 모바일 앱과 로봇을 연결하기 위해 <strong>FastAPI 서버 안에 ROS 2 브리지 노드를 생성</strong>하고, 실제 연동 과정에서 드러난 불완전 바코드 오판정 문제를 차단했습니다.</p>
-    <ol class="points">
-      <li><strong>FastAPI–ROS 2 중계 구조 설계</strong>: AI로 최소 기능 서버를 먼저 만들어 내부 네트워크 통신 가능성을 확인한 뒤, 앱의 서버 IP 설정 기능과 요청·응답 규격을 정의했습니다. HTTP 요청 처리와 ROS 2 콜백 처리를 병행하기 위해 별도 데몬 스레드에서 <code>rclpy.spin()</code>으로 <code>fastapi_barcode_bridge</code> 노드를 실행했습니다. 앱이 <code>/api/v1/scan</code>으로 보낸 바코드가 DB에 등록돼 있으면 이 노드를 통해 <code>scan_done</code> 토픽으로 발행했습니다.</li>
-      <li><strong>11·12자리 오인식 원인 파악 및 이중 검증</strong>: 캔 상품 스캔 시 DB에 등록돼 있음에도 '미등록 상품'으로 뜨는 문제를 추적해, 앱 화면에 찍힌 숫자와 실물 바코드를 대조한 결과 13자리 바코드가 11·12자리로 인식된 채 그대로 서버에 전송되고 있음을 확인했습니다. 별도 QR 경로는 유지하되 상품 바코드 경로를 <code>EAN-13</code> 형식과 <code>RegExp(r'^\d{13}$')</code>으로 이중 제한해 불완전한 값의 전송을 막았습니다.</li>
-      <li><strong>바코드 일치 판정 및 후속 배치 연결</strong>: <code>Scan</code> 노드에서 <code>scan_done</code>으로 수신한 바코드와 주문 상품 바코드의 일치 여부를 비교하도록 구현했고, 일치하면 판매대·불일치하거나 50초 내 인식하지 못하면 반품대로 옮기는 <code>Place</code> 동작을 팀원과 함께 완성했습니다.</li>
-      <li><strong>검증과 한계</strong>: 필터 적용 후 바코드 일부를 가리고 스캔하는 부정 입력 시험에서 불완전한 값이 통과하지 않음을 확인했고, 앱 스캔이 실제 로봇 동작까지 이어짐을 검증했습니다. 다만 13자리 검증은 짧은 값 전송을 차단하는 범위이며 잘못된 13자리 오인식까지 모두 막지는 않고, 통신 단절 시 자동 재연결·복구 시나리오는 검증하지 않았습니다.</li>
-    </ol>
+  <section id="barcode-validation" data-toc="바코드 오인식">
+    <h2>EAN-13 형식과 자릿수 검사로 불완전한 바코드 전송 차단</h2>
+    <p>DB에 등록된 캔이 미등록 상품으로 표시됐습니다. DB에 저장된 상품 바코드 값은 정확하여 앱에서 스캔한 바코드 숫자를 확인해보니 <strong>13자리 중 11~12자리만 서버에 전송</strong>되고 있었습니다.</p>
+    <p>Flutter 앱에서 상품 바코드 형식을 EAN-13으로 제한하고, <a href="https://github.com/ssu-robotics-abc/scan_app/blob/6d531e1ca3dd3ed2459396640e54c9581380c8dd/lib/main.dart#L139-L158" target="_blank" rel="noopener">정규식 <code>^\d{13}$</code></a>으로 숫자 13자리인지 확인했습니다.</p>
+    <pre data-lang="dart">if (barcode.format == BarcodeFormat.ean13 &amp;&amp;
+    _ean13Pattern.hasMatch(value)) {
+  return barcode;
+}</pre>
+    <p>바코드 일부를 가린 후 스캔을 시도해보니 값이 전송되지 않고 차단되는 것을 확인할 수 있었습니다.</p>
+  </section>
+
+  <section id="scanner-bridge" class="offscreen" data-toc="로봇 연동">
+    <h2>FastAPI와 ROS 2로 스캐너 앱과 로봇 연결</h2>
+    <p>전용 스캐너의 비용과 유선 연결 제약 때문에 <strong>Flutter 스캐너 앱</strong>을 개발했습니다. 스캐너 앱 개발전 내부 Wi-Fi에 연결한 스마트폰에서 로봇시스템과 연결된 PC의 FastAPI 테스트 서버에 접속할 수 있는지 확인 후 앱 개발을 진행하였습니다.</p>
+    <p>스캐너 앱과 로봇 사이에서 바코드 정보를 중계하도록 <strong>FastAPI 서버에 ROS 2 노드</strong>를 두었습니다. 이 노드에서 로봇으로 바코드 정보를 전달할 때는 단방향 통신으로 충분하다고 판단했습니다. 이에 ROS 2의 Topic 방식을 선택하고, <a href="https://github.com/ssu-robotics-abc/FastAPI/blob/cc7a0fef1f2d58eb6c003304241f85f0a19f2133/app/services/ros2_service.py#L14-L31" target="_blank" rel="noopener"><code>scan_done</code> 토픽</a>을 통해 바코드 정보를 전달하도록 구현했습니다.</p>
+    <pre data-lang="python">msg = String()
+msg.data = product_id
+self.scan_publisher.publish(msg)</pre>
 
     <figure class="fig" data-island="seg">
       <div class="seg-group" role="tablist" aria-label="스캔 데이터 검증 및 분기 흐름">
         <span class="seg-pill" aria-hidden="true"></span>
-        <button type="button" role="tab" id="tab-bridge-ok" aria-controls="panel-bridge-ok" aria-selected="true">정상 일치 흐름</button>
-        <button type="button" role="tab" id="tab-bridge-guard" aria-controls="panel-bridge-guard" aria-selected="false">차단 · 예외 분기</button>
+        <button type="button" role="tab" id="tab-bridge-ok" aria-controls="panel-bridge-ok" aria-selected="true">정상 흐름</button>
+        <button type="button" role="tab" id="tab-bridge-guard" aria-controls="panel-bridge-guard" aria-selected="false">예외 처리</button>
+        <button type="button" role="tab" id="tab-bridge-data" aria-controls="panel-bridge-data" aria-selected="false">메시지</button>
       </div>
 
       <div class="seg-panel" id="panel-bridge-ok" role="tabpanel" aria-labelledby="tab-bridge-ok">
         <ol class="trace">
-          <li><span>① Flutter 스캐너 (<code>EAN-13</code> · 13자리 통과)</span><span class="ok">POST <code>/api/v1/scan</code></span></li>
-          <li><span>② FastAPI · DB 상품 조회</span><span class="ok">등록 상품 확인</span></li>
-          <li><span>③ <code>fastapi_barcode_bridge</code> 노드</span><span class="ok"><code>scan_done</code> 토픽 발행</span></li>
-          <li><span>④ <code>Scan</code> 노드 · 주문 상품 비교</span><span class="ok">일치 → 판매대 배치(Place)</span></li>
+          <li><span>① Scan 시작</span><span class="ok">스캐너 앞에서 회전</span></li>
+          <li><span>② 앱에서 13자리 확인</span><span class="ok">POST <code>/api/v1/scan</code></span></li>
+          <li><span>③ FastAPI에서 DB 조회</span><span class="ok">등록 상품 확인</span></li>
+          <li><span>④ ROS 2 브리지</span><span class="ok"><code>scan_done</code> 발행</span></li>
+          <li><span>⑤ Scan에서 주문 대조</span><span class="ok">Task Planner에 일치 결과 반환</span></li>
+          <li><span>⑥ Task Planner가 Place 호출</span><span class="ok">판매대에 배치</span></li>
         </ol>
-        <p>스캐너 앱의 입력 검증을 통과한 값만 FastAPI와 ROS 2 토픽을 거쳐 로봇의 최종 배치 동작을 결정합니다.</p>
       </div>
 
       <div class="seg-panel" id="panel-bridge-guard" role="tabpanel" aria-labelledby="tab-bridge-guard" hidden>
         <ol class="trace">
-          <li><span>11·12자리 부분 인식 (앱 단계)</span><span class="bad">정규식 불통과 → 전송 차단</span></li>
-          <li><span>DB 미등록 바코드 (FastAPI 단계)</span><span class="warn">404 응답 · 토픽 미발행</span></li>
-          <li><span>주문 상품과 바코드 불일치 (Scan 단계)</span><span class="warn">반품대 이동(Place)</span></li>
-          <li><span>50초 내 바코드 미인식 (타임아웃)</span><span class="warn">스캔 실패 → 반품대 이동</span></li>
+          <li><span>앱 · 11~12자리 인식</span><span class="warn">전송 차단</span></li>
+          <li><span>서버 · DB 미등록</span><span class="warn">404 응답 · 토픽 미발행</span></li>
+          <li><span>Scan · 주문 불일치</span><span class="warn">반품대 이동</span></li>
+          <li><span>Scan · 50초 초과</span><span class="warn">반품대 이동</span></li>
         </ol>
-        <p>불완전한 인식값은 앱에서 먼저 걸러 재스캔을 유도하고, 미등록·불일치·타임아웃 케이스는 로봇이 판매대에 잘못 배치하지 않도록 분리했습니다.</p>
       </div>
 
-      <figcaption>앱 입력 검증부터 FastAPI 중계, ROS 2 토픽 판정까지의 정상 경로와 차단·예외 경로입니다.</figcaption>
+      <div class="seg-panel" id="panel-bridge-data" role="tabpanel" aria-labelledby="tab-bridge-data" hidden>
+        <p>등록된 상품이면 앱에는 <strong>상품명</strong>을 돌려주고 로봇에는 <strong>바코드 정보</strong>를 보냈습니다.</p>
+        <dl class="scan-messages">
+          <dt>앱 → FastAPI · <a href="https://github.com/ssu-robotics-abc/scan_app/blob/6d531e1ca3dd3ed2459396640e54c9581380c8dd/lib/main.dart#L108-L114" target="_blank" rel="noopener">POST /api/v1/scan</a></dt>
+          <dd><code>{"barcode_data": "1234567890128"}</code></dd>
+          <dt>FastAPI → 앱 · <a href="https://github.com/ssu-robotics-abc/FastAPI/blob/2f7a87dfbbeaa11db8c34e23d54051f3db139f4b/app/api/v1/endpoints/scan.py#L13-L28" target="_blank" rel="noopener">200 OK</a></dt>
+          <dd><code>{"product_name": "예시 음료", "message": "스캔 완료 신호가 전송되었습니다."}</code></dd>
+          <dt>ROS 2 → Scan · <a href="https://github.com/ssu-robotics-abc/FastAPI/blob/2f7a87dfbbeaa11db8c34e23d54051f3db139f4b/app/services/ros2_service.py#L47" target="_blank" rel="noopener">scan_done</a></dt>
+          <dd><code>std_msgs/msg/String</code> · <code>data = "1234567890128"</code></dd>
+          <dt>미등록 상품 · 404 Not Found · 토픽 미발행</dt>
+          <dd><code>{"detail": "등록되지 않은 바코드입니다."}</code></dd>
+        </dl>
+      </div>
+    </figure>
+
+    <h3 id="scan-http">앱에서 중복 HTTP 요청 제어</h3>
+    <p>카메라가 바코드를 연속으로 읽어도 HTTP POST 요청을 중복해서 보내지 않도록 <code>_isProcessing</code>으로 추가 인식을 막았습니다. 이전 요청이 완료되면 다시 요청을 보낼 수 있습니다.</p>
+    <figure class="scan-code" data-island="seg">
+      <div class="seg-group" role="tablist" aria-label="Flutter 앱의 바코드 처리 단계">
+        <span class="seg-pill" aria-hidden="true"></span>
+        <button type="button" role="tab" id="tab-detect" aria-controls="panel-detect" aria-selected="true">바코드 감지</button>
+        <button type="button" role="tab" id="tab-send" aria-controls="panel-send" aria-selected="false">서버 전송</button>
+      </div>
+      <div class="seg-panel" id="panel-detect" role="tabpanel" aria-labelledby="tab-detect">
+        <pre><code><span class="t-c">// 카메라가 바코드를 감지할 때마다 호출</span>
+onDetect: (BarcodeCapture capture) {
+  if (<b>_isProcessing</b>) return;
+
+  { 유효한 바코드의 값과 형식 선택 }
+  processScannedData(value, format);
+  { 화면 표시와 진동으로 인식 알림 }
+}</code></pre>
+        <div class="scan-source">Dart · 일부 생략<a href="https://github.com/ssu-robotics-abc/scan_app/blob/6d531e1ca3dd3ed2459396640e54c9581380c8dd/lib/main.dart#L307-L339" target="_blank" rel="noopener">GitHub 원본 ↗</a></div>
+      </div>
+      <div class="seg-panel" id="panel-send" role="tabpanel" aria-labelledby="tab-send" hidden>
+        <pre><code><span class="t-c">// processScannedData에서 재확인</span>
+if (<b>_isProcessing</b>) return;
+
+{ 서버 IP 설정 여부 확인 }
+<b>_isProcessing</b> = true;
+try {
+  { 바코드 검증 후 HTTP POST 전송 }
+  { 응답 결과를 화면에 표시 }
+} catch (e) {
+  { 서버 연결 실패 안내 }
+} finally {
+  <b>_isProcessing</b> = false;
+}</code></pre>
+        <div class="scan-source">Dart · 일부 생략<a href="https://github.com/ssu-robotics-abc/scan_app/blob/6d531e1ca3dd3ed2459396640e54c9581380c8dd/lib/main.dart#L68-L135" target="_blank" rel="noopener">GitHub 원본 ↗</a></div>
+      </div>
+    </figure>
+
+    <h3 id="scan-reset">Scan 시작 시 이전 수신값 초기화</h3>
+    <p>이전 상품의 바코드가 다음 판정에 쓰이지 않도록 스캔을 시작할 때마다 수신값과 완료 플래그를 초기화했습니다. 회전 중 새 바코드가 도착하면 다음 회전 전에 플래그를 확인하고 주문과 대조했습니다.</p>
+    <figure class="scan-code">
+      <pre><code><span class="t-c"># Task Planner가 스캔을 요청하면 실행</span>
+def <span class="t-f">execute_callback</span>(self, goal_handle):
+    self.<b>is_scanned</b> = False
+    self.<b>received_product_id</b> = None
+
+    { 스캐너 앞에서 회전하며 수신 대기 }
+    if success_scan:
+        result.is_corrected = (
+            self.<b>received_product_id</b>
+            == product_id_str
+        )
+    { 자세 복귀 후 판정 결과 반환 }
+
+<span class="t-c"># scan_done 토픽 수신 시 실행</span>
+def <span class="t-f">scan_callback</span>(self, msg):
+    self.<b>received_product_id</b> = msg.data
+    self.<b>is_scanned</b> = True</code></pre>
+      <figcaption class="scan-source">Python · 일부 생략<a href="https://github.com/ssu-robotics-abc/team_abc_ws/blob/58a2b2ec5561a4eb9b25294543ec739ca1b65776/src/abc_manipulation/abc_manipulation/scan_barcode.py#L82-L207" target="_blank" rel="noopener">GitHub 원본 ↗</a></figcaption>
     </figure>
   </section>
 

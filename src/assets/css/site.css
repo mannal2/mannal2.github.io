@@ -384,7 +384,44 @@ html.js [data-island]:not(.is-ready) .seg-panel ~ .seg-panel { display: none; }
 .grip-stages button[aria-current="true"] { background: var(--ink); color: var(--bg); }
 
 /* Trade-off diagram and 60-trial grid inside .fig */
-.trade-svg { display: block; width: 100%; height: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.scan-cost { color: var(--ink-2); font-size: var(--text-meta); font-variant-numeric: tabular-nums; }
+.scan-cost ul { margin: 12px 0; padding: 0; }
+.scan-cost li { display: grid; grid-template-columns: 2em 2.5em 1fr 2.5em; align-items: center; gap: 8px; padding: 3px 0; }
+.scan-cost i { height: 9px; background: var(--ink-3); border-radius: 2px; }
+.scan-cost .is-picked { font-weight: 600; color: var(--ink); }
+.scan-cost .is-picked i { background: var(--ink); }
+#scan-angle .trade-table td:first-child { white-space: nowrap; }
+#panel-angle-trials .trial-list { margin-top: 14px; }
+.scan-messages { margin: 0; font-size: var(--text-meta); }
+.scan-messages dt { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; font-weight: 600; }
+.scan-messages dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.scan-messages code { white-space: normal; }
+.scan-code { margin: 16px 0 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.scan-code pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.scan-code b { color: #0369a1; font-weight: 400; }
+.scan-code .t-c { font-style: normal; color: var(--ink-2); }
+.scan-code pre strong { color: var(--ink); font-weight: 400; }
+.scan-code pre + pre { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.scan-source a { white-space: nowrap; margin-left: 8px; }
+.scan-source { display: flex; justify-content: space-between; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: var(--text-meta); color: var(--ink-2); }
+#scan-http, #scan-reset { scroll-margin-top: 72px; }
+@media (max-width: 359px) {
+  .scan-code pre { white-space: pre; overflow-x: auto; }
+}
+@media (max-width: 440px) {
+  .scan-code { padding: 12px; }
+  #scanner-bridge .seg-group button { padding-inline: 10px; }
+  #panel-angle-trials .trial-list li { gap: 6px; }
+  #panel-angle-trials .dots { gap: 3px; }
+  #panel-angle-trials .dots i { width: 8px; height: 8px; }
+  #scanner-bridge .trace li { grid-template-columns: 1fr 1fr; }
+  :is(#barcode-validation, #scanner-bridge) .code code {
+    min-width: 0;
+    white-space: pre-wrap;
+    padding: 0 12px;
+  }
+  :is(#barcode-validation, #scanner-bridge) .line::before { display: none; }
+}
 .trade-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: var(--text-meta); font-variant-numeric: tabular-nums; }
 .trade-table th, .trade-table td { padding: 8px 6px; border-top: 1px solid var(--line); text-align: left; font-weight: 400; color: var(--ink-2); }
 .trade-table thead th { border-top: 0; color: var(--ink-3); font-weight: 500; }
@@ -415,7 +452,8 @@ html.js [data-island]:not(.is-ready) .seg-panel ~ .seg-panel { display: none; }
   transition: color 0.15s, border-color 0.15s;
 }
 .code-copy:hover { color: var(--ink); border-color: var(--line-strong); }
-.code pre { margin: 0; padding: 44px 0 16px; overflow-x: auto; font-family: var(--mono); font-size: var(--text-meta); line-height: 1.7; tab-size: 2; counter-reset: line; }
+.code pre, .scan-code pre { margin: 0; font-family: var(--mono); font-size: var(--text-meta); line-height: 1.7; tab-size: 2; }
+.code pre { padding: 44px 0 16px; overflow-x: auto; counter-reset: line; }
 .code code { display: block; min-width: max-content; padding-right: 20px; }
 .code .line { counter-increment: line; }
 .code .line::before {
