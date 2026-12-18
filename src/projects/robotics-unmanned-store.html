@@ -18,11 +18,9 @@
       </div>
       <p class="meta enter" style="--delay: 40ms">7인 팀 · 2026.05 – 2026.06</p>
     </header>
-    <p class="lead enter" style="--delay: 40ms">음성 주문을 받아 로봇팔이 상품을 집어 전달하는 무인 매점 프로토타입입니다. 카메라로 상품 위치를 찾고, 스마트폰 바코드 스캐너로 주문 상품과의 일치 여부를 확인한 뒤 판매대 또는 반품대로 옮깁니다.</p>
+    <p class="lead enter" style="--delay: 40ms">음성 주문을 받아 로봇팔이 상품을 집어 전달하는 무인 매점 프로토타입입니다. 카메라로 상품 위치를 찾고, 스마트폰 바코드 스캐너로 주문 상품과의 일치 여부를 확인한 뒤 주문대(반품대)로 옮깁니다.</p>
     <dl class="facts enter" style="--delay: 90ms">
-      <dt>기간</dt><dd>2026.05 – 2026.06</dd>
-      <dt>구성</dt><dd>7인 팀</dd>
-      <dt>담당</dt><dd>바코드 스캔 제어, 스마트폰 스캐너 앱 개발, FastAPI–ROS 2 연동</dd>
+      <dt>주요 기여 및 성과</dt><dd>로봇팔 6축 회전 제어 및 바코드 탐색 로직 구현<br>회전 간격 비교를 통해 15° 방식 채택, 상품 6종 60회 검증에서 98.3% 성공<br>Flutter 앱–FastAPI–ROS 2 연동 및 주문 상품 일치 검증 구현</dd>
       <dt>기술</dt><dd>Python, ROS 2 Humble, MoveIt2, Flutter(Dart), FastAPI</dd>
       <dt>하드웨어</dt><dd>두산 M0609 로봇팔, 인텔 RealSense D435 카메라, OnRobot RG2 그리퍼</dd>
     </dl>
@@ -117,8 +115,8 @@
   <!-- 2. 수직 재파지 제안과 Depth 위치 특정 -->
   <section id="regrip" data-toc="수직 재파지">
     <h2>수직 재파지로 스캔 사각지대 해소</h2>
-    <p>상품을 수평 형태로 잡으면 손목을 끝까지 돌려도 바코드가 보이지 않는 경우가 있었습니다. 스캐너 위치를 옮겨도 상품마다 바코드의 위치가 제각각이어서 스캔 사각지대는 발생했습니다. 그래서 <strong>내려놓고 위에서 수직 형태로 다시 잡아 회전시키는 방식</strong>을 시도했습니다.</p>
-    <p>상품을 내려놓을 때마다 위치와 방향이 달라져 고정 좌표로는 상품을 놓치기도 했습니다. 이때 <strong>Depth 카메라로 바닥과 상품의 깊이 차이를 측정해 위치와 각도를 찾자</strong>고 제안했습니다. 팀원과 같이 구현을 시도했고 먼저 구현에 성공한 팀원의 코드를 이용하여 재파지 기능을 완성하였습니다.</p>
+    <p>상품을 수평으로 잡으면 관절 회전 제한으로 바코드를 스캔하지 못하는 경우가 있었고, 스캐너 위치를 옮겨도 상품마다 바코드 위치가 달라 여전히 스캔되지 않는 상품이 남았습니다. 상품별로 스캔 동작을 따로 설정하기보다 <strong>하나의 공통 제어 방식</strong>을 찾고 싶었습니다. 바코드가 옆면에 있다는 점에 착안해 <strong>세로축 기준으로 회전</strong>시키면 옆면 전체가 스캐너 앞을 지나간다고 판단했고, 내려놓은 상품을 위에서 수직으로 다시 잡아 6축 관절로 회전시키는 방식을 고안했습니다.</p>
+    <p>상품을 내려놓을 때마다 위치와 방향이 달라져 고정 좌표로는 상품을 놓치기도 했습니다. 이때 <strong>Depth 카메라로 바닥과 상품의 깊이 차이를 측정해 위치와 회전 각도를 찾는 방식</strong>을 제안했습니다. 팀원과 각각 구현을 시도한 후 먼저 동작을 검증한 팀원의 코드를 채택하고, 수직 파지 완료상태에서 스캔 제어를 인계받도록 연결했습니다.</p>
     <figure class="fig" data-island="grip">
       <noscript><p class="muted">JavaScript를 켜면 수평 파지 유지와 수직 재파지의 3D 동작 비교를 확인할 수 있습니다.</p></noscript>
     </figure>
@@ -146,7 +144,7 @@
             <li>20° <span>18회</span><i style="width:50%"></i>27초</li>
             <li>30° <span>12회</span><i style="width:33.33%"></i>18초</li>
           </ul>
-          <strong>10° 대비 15°의 이론적 대기 시간은 33.3% 짧습니다(54초 → 36초).</strong>
+          <strong>위 수치는 대기시간 차이를 비교하기 위한 이론값으로 실제 동작에서는 관절 이동시간, 50초 제한 및 탐색 종료조건에 따라 소요시간이 달라짐</strong>
         </div>
         <table class="trade-table">
           <thead>
@@ -278,7 +276,7 @@ try {
     </figure>
 
     <h3 id="scan-reset">Scan 시작 시 이전 수신값 초기화</h3>
-    <p>이전 상품의 바코드가 다음 판정에 쓰이지 않도록 스캔을 시작할 때마다 수신값과 완료 플래그를 초기화했습니다. 회전 중 새 바코드가 도착하면 다음 회전 전에 플래그를 확인하고 주문과 대조했습니다.</p>
+    <p>이전 상품의 바코드가 다음 판정에 쓰이지 않도록 스캔을 시작할 때마다 수신값과 완료 플래그를 초기화했습니다. 회전 중 새 바코드가 도착하면 다음 회전 전에 플래그를 확인하고 주문과 대조합니다.</p>
     <figure class="scan-code">
       <pre><code><span class="t-c"># Task Planner가 스캔을 요청하면 실행</span>
 def <span class="t-f">execute_callback</span>(self, goal_handle):
@@ -299,6 +297,8 @@ def <span class="t-f">scan_callback</span>(self, msg):
     self.<b>is_scanned</b> = True</code></pre>
       <figcaption class="scan-source">Python · 일부 생략<a href="https://github.com/ssu-robotics-abc/team_abc_ws/blob/58a2b2ec5561a4eb9b25294543ec739ca1b65776/src/abc_manipulation/abc_manipulation/scan_barcode.py#L82-L207" target="_blank" rel="noopener">GitHub 원본 ↗</a></figcaption>
     </figure>
+    <p></p>
+    <p>다만 이전 스캔 메시지가 네트워크 지연으로 다음 스캔 이후에 도착하면 초기화만으로는 구분할 수 없습니다. 이런 상황까지 고려하면 스캔 요청마다 식별자를 붙여 현재 작업에 맞는 메시지만 처리하도록 개선할 수 있습니다.</p>
   </section>
 
 </main>
