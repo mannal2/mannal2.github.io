@@ -18,9 +18,9 @@
       </div>
       <p class="meta enter" style="--delay: 40ms">7인 팀 · 2026.05 – 2026.06</p>
     </header>
-    <p class="lead enter" style="--delay: 40ms">음성 주문을 받아 로봇팔이 상품을 집어 전달하는 무인 매점 프로토타입입니다. 카메라로 상품 위치를 찾고, 스마트폰 바코드 스캐너로 주문 상품과의 일치 여부를 확인한 뒤 주문대(반품대)로 옮깁니다.</p>
+    <p class="lead enter" style="--delay: 40ms">음성 주문을 받아 로봇팔이 상품을 집어 전달하는 무인 매점 프로토타입입니다. 카메라로 상품 위치를 찾고, 스마트폰 바코드 스캐너로 주문 상품과의 일치 여부를 확인한 뒤, 일치 여부에 따라 주문대 또는 반품대로 옮깁니다.</p>
     <dl class="facts enter" style="--delay: 90ms">
-      <dt>주요 기여 및 성과</dt><dd>로봇팔 6축 회전 제어 및 바코드 탐색 로직 구현<br>회전 간격 비교를 통해 15° 방식 채택, 상품 6종 60회 검증에서 98.3% 성공<br>Flutter 앱–FastAPI–ROS 2 연동 및 주문 상품 일치 검증 구현</dd>
+      <dt>주요 기여 및 성과</dt><dd>로봇팔 6축 회전 제어 및 바코드 탐색 로직 구현<br>회전 간격 비교로 15° 방식 채택, 스캔 검증에서 상품 6종 각 10회 중 59회(98.3%) 주문 바코드 일치<br>Flutter 앱–FastAPI–ROS 2 연동 및 주문 상품 일치 검증 구현</dd>
       <dt>기술</dt><dd>Python, ROS 2 Humble, MoveIt2, Flutter(Dart), FastAPI</dd>
       <dt>하드웨어</dt><dd>두산 M0609 로봇팔, 인텔 RealSense D435 카메라, OnRobot RG2 그리퍼</dd>
     </dl>
@@ -79,7 +79,7 @@
               <span class="pipe-node is-mine">바코드 일치 검증</span><span class="pipe-arrow" aria-hidden="true">→</span>
               <span class="pipe-node is-shared">주문대 / 반품대 배치 (Place)</span>
             </div>
-            <p class="pipe-branch">검증 분기: 주문 상품과 일치 → 주문대 배치 , 불일치 또는 50초 내 미인식 → 반품대 배치</p>
+            <p class="pipe-branch">검증 분기: 주문 상품과 일치 → 주문대 배치, 불일치 또는 50초 내 미인식 → 반품대 배치</p>
           </div>
 
           <div class="pipe-stage">
@@ -115,18 +115,120 @@
   <!-- 2. 수직 재파지 제안과 Depth 위치 특정 -->
   <section id="regrip" data-toc="수직 재파지">
     <h2>수직 재파지로 스캔 사각지대 해소</h2>
-    <p>상품을 수평으로 잡으면 관절 회전 제한으로 바코드를 스캔하지 못하는 경우가 있었고, 스캐너 위치를 옮겨도 상품마다 바코드 위치가 달라 여전히 스캔되지 않는 상품이 남았습니다. 상품별로 스캔 동작을 따로 설정하기보다 <strong>하나의 공통 제어 방식</strong>을 찾고 싶었습니다. 바코드가 옆면에 있다는 점에 착안해 <strong>세로축 기준으로 회전</strong>시키면 옆면 전체가 스캐너 앞을 지나간다고 판단했고, 내려놓은 상품을 위에서 수직으로 다시 잡아 6축 관절로 회전시키는 방식을 고안했습니다.</p>
-    <p>상품을 내려놓을 때마다 위치와 방향이 달라져 고정 좌표로는 상품을 놓치기도 했습니다. 이때 <strong>Depth 카메라로 바닥과 상품의 깊이 차이를 측정해 위치와 회전 각도를 찾는 방식</strong>을 제안했습니다. 팀원과 각각 구현을 시도한 후 먼저 동작을 검증한 팀원의 코드를 채택하고, 수직 파지 완료상태에서 스캔 제어를 인계받도록 연결했습니다.</p>
+    <p>상품을 수평으로 잡으면 관절 회전 범위의 제약으로 일부 바코드가 스캐너를 향하지 못했습니다. 스캐너 위치를 바꾸는 방안도 검토했지만, 상품마다 바코드 위치가 달라 모든 상품에 대응하기 어렵다고 판단했습니다.</p>
+    <p>대상 상품의 바코드가 모두 옆면에 있다는 점에 착안해, 상품별로 동작을 따로 설정하는 대신 <strong>하나의 공통 제어 방식</strong>을 고안했습니다. 내려놓은 상품을 위에서 다시 잡고 6축 관절로 <strong>세로축을 중심으로 회전</strong>시켜 옆면 전체가 스캐너 앞을 지나가게 했습니다.</p>
+    <p>상품을 내려놓을 때마다 위치와 방향이 달라져 고정 좌표로는 재파지에 실패하기도 했습니다. 이때 <strong>Depth 카메라로 바닥과 상품의 깊이 차이를 측정해 위치와 회전 각도를 찾는 방식</strong>을 제안했습니다. 팀원과 각각 구현을 시도한 뒤 먼저 동작을 검증한 팀원의 코드를 채택하고, 수직 파지가 끝난 상태에서 스캔 제어를 인계받도록 연결했습니다.</p>
     <figure class="fig" data-island="grip">
       <noscript><p class="muted">JavaScript를 켜면 수평 파지 유지와 수직 재파지의 3D 동작 비교를 확인할 수 있습니다.</p></noscript>
     </figure>
   </section>
 
+  <!-- 6축 관절 기반 바코드 탐색 제어 -->
+  <section id="scan-control" data-toc="6축 제어">
+    <h2>MoveItPy 기반 6축 바코드 탐색 제어</h2>
+    <p>스캐너 앞에서 1~5축의 목표각을 유지하고 <strong>6축(<code>joint_6</code>)의 목표각만 일정한 간격으로 변경</strong>했습니다. MoveItPy와 Pilz <code>PTP</code> 플래너로 각 목표 자세까지의 이동을 계획하고 실행했습니다.</p>
+
+    <figure class="fig" aria-label="Scan Action의 실제 제어 순서">
+      <ol class="flow">
+        <li><span class="flow-node">Scan Action 요청 수신</span></li>
+        <li><span class="flow-node">수신 상태 초기화</span><span class="flow-note"><code>is_scanned = False</code>, <code>received_product_id = None</code></span></li>
+        <li><span class="flow-node">스캐너 자세로 이동 · PTP</span><span class="flow-note">계획 실패 → 즉시 abort</span></li>
+        <li class="flow-loop">
+          <span class="flow-loop-label">탐색 루프 · 목표각마다 반복 (최대 50초)</span>
+          <ol>
+            <li><span class="flow-node">바코드 수신 확인</span><span class="flow-note">수신 → 루프 종료, 대조로 이동</span></li>
+            <li><span class="flow-node">경과 시간 확인</span><span class="flow-note">50초 초과 → 스캔 실패</span></li>
+            <li><span class="flow-node"><code>joint_6</code>를 다음 목표각으로 회전 · PTP</span><span class="flow-note">계획 실패·예외 → 스캔 실패</span></li>
+            <li><span class="flow-node">1.5초 인식 대기</span><span class="flow-note">→ 다음 목표각</span></li>
+          </ol>
+        </li>
+        <li><span class="flow-node">주문 바코드와 대조</span><span class="flow-note">수신 바코드 == 주문 바코드 → <code>is_corrected</code> · 스캔 실패면 건너뜀</span></li>
+        <li><span class="flow-node"><code>joint_6 = 0</code>으로 원복 · 스캐너 자세</span><span class="flow-note">속도 배율 0.4로 감속</span></li>
+        <li><span class="flow-node">Action 결과 반환</span><span class="flow-note">성공 succeed · 실패 abort → Task Planner가 Place 호출</span></li>
+      </ol>
+      <p class="flow-path"><span class="flow-path-label">목표각 순서</span>0° → 15° → 30° → … → 345° → 359.8°(허용 범위 끝 6.28 rad) → 345° → … → 15° → 0° → 다시 정방향</p>
+      <figcaption>바코드 수신은 회전 동작 중에도 별도 콜백에서 기록되고, 루프는 다음 회전 직전에 이 값을 확인합니다.</figcaption>
+    </figure>
+
+    <dl class="facts">
+      <dt>관절각 갱신</dt><dd>미리 만든 각도 목록에서 <code>joint_6</code> 값만 다음 각도로 바꿔 지정했고, 같은 각도는 건너뛰었습니다.</dd>
+      <dt>방향 전환</dt><dd>관절 한계와 케이블 감김을 피하려고, 한 바퀴(360°)나 허용 범위 끝에 닿으면 반대 방향으로 탐색했습니다.</dd>
+      <dt>범위 검사</dt><dd>경로를 계획하기 전에 <code>joint_6</code> 목표가 허용 범위(±6.28 rad) 안인지 확인하고, 벗어나면 바로 실패로 처리했습니다.</dd>
+      <dt>동시 수신</dt><dd><code>ReentrantCallbackGroup</code>과 4스레드 <code>MultiThreadedExecutor</code>를 사용해 회전 중에도 <code>scan_done</code>을 받을 수 있게 했습니다.</dd>
+    </dl>
+
+    <figure class="scan-code" data-island="seg">
+      <div class="seg-group" role="tablist" aria-label="6축 탐색 제어 코드">
+        <span class="seg-pill" aria-hidden="true"></span>
+        <button type="button" role="tab" id="tab-j6-loop" aria-controls="panel-j6-loop" aria-selected="true">탐색 루프</button>
+        <button type="button" role="tab" id="tab-j6-path" aria-controls="panel-j6-path" aria-selected="false">목표각·방향 전환</button>
+        <button type="button" role="tab" id="tab-j6-cmd" aria-controls="panel-j6-cmd" aria-selected="false">관절 명령</button>
+      </div>
+      <div class="seg-panel" id="panel-j6-loop" role="tabpanel" aria-labelledby="tab-j6-loop">
+        <pre><code>def <span class="t-f">sweep_joint_6_for_scan</span>(self, start_wait_time, timeout_duration):
+    start_j6 = self.joints_scanner["joint_6"]
+    step_rotation = math.radians(<b>15.0</b>)
+    scan_goal_joints = self.joints_scanner.copy()
+    target_positions = self._make_joint_6_scan_positions(start_j6, step_rotation)
+
+    while not self.<b>is_scanned</b>:
+        for target_j6 in target_positions:
+            if self.<b>is_scanned</b>:
+                return True
+            if (time.time() - start_wait_time) &gt; <b>timeout_duration</b>:
+                return False
+            { 직전 목표각과 같으면 건너뜀 }
+            scan_goal_joints[<b>"joint_6"</b>] = target_j6
+            if not self.plan_and_execute_joints(
+                    scan_goal_joints, planner_id="PTP", v_scale=0.8, a_scale=0.2):
+                return False
+            time.sleep(<b>1.5</b>)
+    return self.is_scanned</code></pre>
+        <div class="scan-source">Python · 일부 생략<a href="https://github.com/ssu-robotics-abc/team_abc_ws/blob/58a2b2ec5561a4eb9b25294543ec739ca1b65776/src/abc_manipulation/abc_manipulation/scan_barcode.py#L139-L166" target="_blank" rel="noopener">GitHub 원본 ↗</a></div>
+      </div>
+      <div class="seg-panel" id="panel-j6-path" role="tabpanel" aria-labelledby="tab-j6-path" hidden>
+        <pre><code>def <span class="t-f">_make_joint_6_scan_positions</span>(self, start_j6, step):
+    <span class="t-c"># 제한시간 동안 joint_6를 정방향/역방향으로 왕복 회전</span>
+    forward_positions = []
+    end_j6 = min(start_j6 + math.radians(360.0), <b>JOINT_6_MAX</b>)
+    current = start_j6 + step
+    while current &lt; end_j6:
+        forward_positions.append(current)
+        current += step
+    forward_positions.append(end_j6)
+    backward_positions = list(<b>reversed</b>([start_j6] + forward_positions[:-1]))
+    return forward_positions + backward_positions</code></pre>
+        <div class="scan-source">Python<a href="https://github.com/ssu-robotics-abc/team_abc_ws/blob/58a2b2ec5561a4eb9b25294543ec739ca1b65776/src/abc_manipulation/abc_manipulation/scan_barcode.py#L168-L178" target="_blank" rel="noopener">GitHub 원본 ↗</a></div>
+      </div>
+      <div class="seg-panel" id="panel-j6-cmd" role="tabpanel" aria-labelledby="tab-j6-cmd" hidden>
+        <pre><code>def <span class="t-f">plan_and_execute_joints</span>(self, joint_goal, planner_id=None,
+                            v_scale=None, a_scale=None):
+    if not (<b>JOINT_6_MIN</b> &lt;= joint_goal["joint_6"] &lt;= <b>JOINT_6_MAX</b>):
+        return False
+    { 지원 플래너(PTP·LIN) 확인 }
+    self.arm.set_start_state_to_current_state()
+    self.arm.<b>set_goal_state</b>(
+        motion_plan_constraints=self.build_joint_constraints(joint_goal))
+
+    req_params = PlanRequestParameters(self.robot)
+    req_params.planning_pipeline = "pilz_industrial_motion_planner"
+    req_params.planner_id = planner_id
+    { 속도·가속도 배율 지정 }
+    plan_result = self.arm.<b>plan</b>(parameters=req_params)
+    { 범위 초과·계획 실패·예외 시 False 반환 }
+    self.robot.<b>execute</b>(group_name=GROUP_NAME,
+                       robot_trajectory=plan_result.trajectory, blocking=True)
+    return True</code></pre>
+        <div class="scan-source">Python · 일부 생략<a href="https://github.com/ssu-robotics-abc/team_abc_ws/blob/58a2b2ec5561a4eb9b25294543ec739ca1b65776/src/abc_manipulation/abc_manipulation/scan_barcode.py#L98-L137" target="_blank" rel="noopener">GitHub 원본 ↗</a></div>
+      </div>
+    </figure>
+    <p>회전할 때마다 멈춰서 인식을 기다리는 구조라서, 회전 간격에 따라 한 바퀴 동안 스캔을 시도하는 횟수가 달라졌습니다.</p>
+  </section>
+
   <!-- 3. 회전 각도 비교와 15도 스캔 방식 채택 -->
-  <section id="scan-angle" class="offscreen" data-toc="회전 각도">
-    <h2>회전 간격 비교로 15° 채택, 스캔 성공률 98.3%</h2>
-    <p>캔을 한 번에 많이 회전시키면 바코드가 스캐너 앞을 지나칠 수 있어 회전 간격을 30° 이내로 좁혔습니다. 상품 6종의 시작 방향, 카메라 거리, 대기 시간을 같게 두고 비교해 <strong>10°보다 덜 멈추면서 20°·30°보다 인식이 안정적인 15°</strong>를 선택했습니다.</p>
-    <p>6축 관절을 15°씩 회전하도록 구현했고 회전 도중 바코드를 수신하면 해당 회전과 1.5초 대기를 마친 뒤 남은 탐색을 생략하고 주문값과 대조했습니다.</p>
+  <section id="scan-angle" class="offscreen" data-toc="회전 간격">
+    <h2>15° 회전 간격 선정과 스캔 성공률 98.3% 검증</h2>
+    <p>회전 간격을 줄이면 바코드를 놓칠 가능성은 줄지만 대기 시간도 길어집니다. 반대로 간격이 크면 캔의 바코드가 인식 범위를 지나칠 수 있어, 30°를 상한으로 두고 10°·15°·20°·30°를 비교했습니다. 상품 6종의 시작 방향, 카메라 거리, 대기 시간을 같게 두고 비교해 <strong>10°보다 덜 멈추면서 20°·30°보다 인식이 안정적인 15°</strong>를 선택했습니다.</p>
 
     <figure class="fig" data-island="seg">
       <div class="seg-group" role="tablist" aria-label="스캔 각도 비교 및 검증 보기">
@@ -170,30 +272,30 @@
           <li><span>포카리 스웨트</span><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="trial-val">10/10</span></li>
           <li><span>펩시 캔</span><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="trial-val">9/10</span></li>
         </ul>
-        <p>펩시 캔은 <strong>바코드가 카메라에 보여도 읽히지 않는 경우</strong>가 1회 있었고 나머지 경우는 모두 성공하였습니다.</p>
+        <p>펩시 캔은 <strong>바코드가 카메라에 보여도 읽히지 않는 경우</strong>가 1회 있었고, 나머지는 모두 성공했습니다.</p>
       </div>
       <figcaption>15° 스캔 테스트 <strong>59/60회(98.3%)</strong> 성공</figcaption>
     </figure>
   </section>
 
-  <section id="barcode-validation" data-toc="바코드 오인식">
-    <h2>EAN-13 형식과 자릿수 검사로 불완전한 바코드 전송 차단</h2>
-    <p>DB에 등록된 캔이 미등록 상품으로 표시됐습니다. DB에 저장된 상품 바코드 값은 정확하여 앱에서 스캔한 바코드 숫자를 확인해보니 <strong>13자리 중 11~12자리만 서버에 전송</strong>되고 있었습니다.</p>
-    <p>Flutter 앱에서 상품 바코드 형식을 EAN-13으로 제한하고, <a href="https://github.com/ssu-robotics-abc/scan_app/blob/6d531e1ca3dd3ed2459396640e54c9581380c8dd/lib/main.dart#L139-L158" target="_blank" rel="noopener">정규식 <code>^\d{13}$</code></a>으로 숫자 13자리인지 확인했습니다.</p>
-    <pre data-lang="dart">if (barcode.format == BarcodeFormat.ean13 &amp;&amp;
-    _ean13Pattern.hasMatch(value)) {
-  return barcode;
-}</pre>
-    <p>바코드 일부를 가린 후 스캔을 시도해보니 값이 전송되지 않고 차단되는 것을 확인할 수 있었습니다.</p>
-  </section>
+  <section id="scanner-bridge" class="offscreen" data-toc="스캐너 연동">
+    <h2>FastAPI–ROS 2 기반 스마트폰 스캐너 연동</h2>
+    <p>전용 스캐너의 비용과 유선 연결 제약 때문에 <strong>Flutter 스캐너 앱</strong>을 개발했습니다. 앱을 개발하기 전에, 내부 Wi-Fi에 연결한 스마트폰에서 로봇 시스템과 연결된 PC의 FastAPI 테스트 서버에 접속할 수 있는지 먼저 확인했습니다.</p>
+    <p>스캐너 앱과 로봇 사이에서 바코드 정보를 중계하도록 <strong>FastAPI 서버에 ROS 2 노드</strong>를 두고, 등록된 상품의 바코드를 <a href="https://github.com/ssu-robotics-abc/FastAPI/blob/cc7a0fef1f2d58eb6c003304241f85f0a19f2133/app/services/ros2_service.py#L14-L31" target="_blank" rel="noopener"><code>scan_done</code> 토픽</a>으로 발행했습니다.</p>
 
-  <section id="scanner-bridge" class="offscreen" data-toc="로봇 연동">
-    <h2>FastAPI와 ROS 2로 스캐너 앱과 로봇 연결</h2>
-    <p>전용 스캐너의 비용과 유선 연결 제약 때문에 <strong>Flutter 스캐너 앱</strong>을 개발했습니다. 스캐너 앱 개발전 내부 Wi-Fi에 연결한 스마트폰에서 로봇시스템과 연결된 PC의 FastAPI 테스트 서버에 접속할 수 있는지 확인 후 앱 개발을 진행하였습니다.</p>
-    <p>스캐너 앱과 로봇 사이에서 바코드 정보를 중계하도록 <strong>FastAPI 서버에 ROS 2 노드</strong>를 두었습니다. 이 노드에서 로봇으로 바코드 정보를 전달할 때는 단방향 통신으로 충분하다고 판단했습니다. 이에 ROS 2의 Topic 방식을 선택하고, <a href="https://github.com/ssu-robotics-abc/FastAPI/blob/cc7a0fef1f2d58eb6c003304241f85f0a19f2133/app/services/ros2_service.py#L14-L31" target="_blank" rel="noopener"><code>scan_done</code> 토픽</a>을 통해 바코드 정보를 전달하도록 구현했습니다.</p>
-    <pre data-lang="python">msg = String()
-msg.data = product_id
-self.scan_publisher.publish(msg)</pre>
+    <h3 id="scan-comm">통신 구간별 방식과 선택 근거</h3>
+    <p>같은 스캔 과정 안에서도 구간마다 주고받는 데이터의 성격이 달라 통신 방식을 나눴습니다.</p>
+    <table class="trade-table comm-table">
+      <thead>
+        <tr><th scope="col">통신 구간</th><th scope="col">방식</th><th scope="col">선택 이유</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Task Planner → Scan</td><td>ROS 2 Action</td><td>스캔 작업을 요청하고, 진행 상태는 피드백으로, 스캔 성공·주문 일치 여부는 결과로 받아 Place 위치를 정했습니다.</td></tr>
+        <tr><td>FastAPI → Scan</td><td>ROS 2 Topic</td><td>회전 중 언제든 발생하는 바코드 인식 이벤트를 응답 없이 한 방향으로 전달하면 충분했습니다.</td></tr>
+        <tr><td>Flutter 앱 → FastAPI</td><td>HTTP POST</td><td>인식할 때마다 바코드를 한 번 보내고, 응답(상품명 또는 404)을 앱 화면에 표시했습니다.</td></tr>
+      </tbody>
+    </table>
+    <p>Action은 파지·중앙 제어 담당 팀원과 상의해 정한 단계 간 인계 규격이고, Topic과 HTTP 구간의 방식과 메시지 형식은 제가 정했습니다.</p>
 
     <figure class="fig" data-island="seg">
       <div class="seg-group" role="tablist" aria-label="스캔 데이터 검증 및 분기 흐름">
@@ -210,7 +312,7 @@ self.scan_publisher.publish(msg)</pre>
           <li><span>③ FastAPI에서 DB 조회</span><span class="ok">등록 상품 확인</span></li>
           <li><span>④ ROS 2 브리지</span><span class="ok"><code>scan_done</code> 발행</span></li>
           <li><span>⑤ Scan에서 주문 대조</span><span class="ok">Task Planner에 일치 결과 반환</span></li>
-          <li><span>⑥ Task Planner가 Place 호출</span><span class="ok">판매대에 배치</span></li>
+          <li><span>⑥ Task Planner가 Place 호출</span><span class="ok">주문대에 배치</span></li>
         </ol>
       </div>
 
@@ -218,8 +320,9 @@ self.scan_publisher.publish(msg)</pre>
         <ol class="trace">
           <li><span>앱 · 11~12자리 인식</span><span class="warn">전송 차단</span></li>
           <li><span>서버 · DB 미등록</span><span class="warn">404 응답 · 토픽 미발행</span></li>
-          <li><span>Scan · 주문 불일치</span><span class="warn">반품대 이동</span></li>
-          <li><span>Scan · 50초 초과</span><span class="warn">반품대 이동</span></li>
+          <li><span>Scan · 주문 불일치</span><span class="warn">succeed · 불일치 → 반품대</span></li>
+          <li><span>Scan · 50초 초과</span><span class="warn">abort → 반품대</span></li>
+          <li><span>Scan · 회전 계획 실패</span><span class="warn">abort → 반품대</span></li>
         </ol>
       </div>
 
@@ -237,46 +340,38 @@ self.scan_publisher.publish(msg)</pre>
         </dl>
       </div>
     </figure>
+  </section>
 
-    <h3 id="scan-http">앱에서 중복 HTTP 요청 제어</h3>
-    <p>카메라가 바코드를 연속으로 읽어도 HTTP POST 요청을 중복해서 보내지 않도록 <code>_isProcessing</code>으로 추가 인식을 막았습니다. 이전 요청이 완료되면 다시 요청을 보낼 수 있습니다.</p>
-    <figure class="scan-code" data-island="seg">
-      <div class="seg-group" role="tablist" aria-label="Flutter 앱의 바코드 처리 단계">
-        <span class="seg-pill" aria-hidden="true"></span>
-        <button type="button" role="tab" id="tab-detect" aria-controls="panel-detect" aria-selected="true">바코드 감지</button>
-        <button type="button" role="tab" id="tab-send" aria-controls="panel-send" aria-selected="false">서버 전송</button>
-      </div>
-      <div class="seg-panel" id="panel-detect" role="tabpanel" aria-labelledby="tab-detect">
-        <pre><code><span class="t-c">// 카메라가 바코드를 감지할 때마다 호출</span>
-onDetect: (BarcodeCapture capture) {
-  if (<b>_isProcessing</b>) return;
+  <section id="scan-guards" class="offscreen" data-toc="예외 처리">
+    <h2>바코드 오인식 및 중복 처리 방지</h2>
 
-  { 유효한 바코드의 값과 형식 선택 }
-  processScannedData(value, format);
-  { 화면 표시와 진동으로 인식 알림 }
+    <h3 id="barcode-validation">불완전한 바코드 전송 차단</h3>
+    <p>DB에 등록된 캔이 앱에서 미등록 상품으로 표시됐습니다. DB에 저장된 바코드 값은 정확해서 앱이 서버로 보낸 값을 확인해 보니, <strong>13자리 중 11~12자리만 스캔되어 서버로 전송</strong>되고 있었습니다.</p>
+    <p>Flutter 앱에서 상품 바코드 형식을 EAN-13으로 제한하고, <a href="https://github.com/ssu-robotics-abc/scan_app/blob/6d531e1ca3dd3ed2459396640e54c9581380c8dd/lib/main.dart#L139-L158" target="_blank" rel="noopener">정규식 <code>^\d{13}$</code></a>으로 숫자 13자리인지 확인했습니다.</p>
+    <figure class="scan-code">
+      <pre><code>if (barcode.format == BarcodeFormat.<b>ean13</b> &amp;&amp;
+    <b>_ean13Pattern</b>.hasMatch(value)) {
+  return barcode;
 }</code></pre>
-        <div class="scan-source">Dart · 일부 생략<a href="https://github.com/ssu-robotics-abc/scan_app/blob/6d531e1ca3dd3ed2459396640e54c9581380c8dd/lib/main.dart#L307-L339" target="_blank" rel="noopener">GitHub 원본 ↗</a></div>
-      </div>
-      <div class="seg-panel" id="panel-send" role="tabpanel" aria-labelledby="tab-send" hidden>
-        <pre><code><span class="t-c">// processScannedData에서 재확인</span>
-if (<b>_isProcessing</b>) return;
+      <div class="scan-source">Dart · 일부 생략<a href="https://github.com/ssu-robotics-abc/scan_app/blob/6d531e1ca3dd3ed2459396640e54c9581380c8dd/lib/main.dart#L139-L158" target="_blank" rel="noopener">GitHub 원본 ↗</a></div>
+    </figure>
+    <p>바코드 일부를 가리고 스캔해 보니 불완전한 값은 서버로 전송되지 않는 것을 확인했습니다.</p>
 
-{ 서버 IP 설정 여부 확인 }
+    <h3 id="scan-http">중복 HTTP 요청 방지</h3>
+    <p>카메라가 바코드를 연속으로 읽어도 HTTP POST 요청을 중복해서 보내지 않도록 <code>_isProcessing</code>으로 추가 인식을 막았습니다. 이전 요청이 완료되면 다시 요청을 보낼 수 있습니다.</p>
+    <figure class="scan-code">
+      <pre><code>if (<b>_isProcessing</b>) return;
 <b>_isProcessing</b> = true;
 try {
-  { 바코드 검증 후 HTTP POST 전송 }
-  { 응답 결과를 화면에 표시 }
-} catch (e) {
-  { 서버 연결 실패 안내 }
+  <span class="t-c">{ 바코드 검증 및 HTTP 요청 }</span>
 } finally {
   <b>_isProcessing</b> = false;
 }</code></pre>
-        <div class="scan-source">Dart · 일부 생략<a href="https://github.com/ssu-robotics-abc/scan_app/blob/6d531e1ca3dd3ed2459396640e54c9581380c8dd/lib/main.dart#L68-L135" target="_blank" rel="noopener">GitHub 원본 ↗</a></div>
-      </div>
+      <div class="scan-source">Dart · 일부 생략<a href="https://github.com/ssu-robotics-abc/scan_app/blob/6d531e1ca3dd3ed2459396640e54c9581380c8dd/lib/main.dart#L68-L135" target="_blank" rel="noopener">GitHub 원본 ↗</a></div>
     </figure>
 
-    <h3 id="scan-reset">Scan 시작 시 이전 수신값 초기화</h3>
-    <p>이전 상품의 바코드가 다음 판정에 쓰이지 않도록 스캔을 시작할 때마다 수신값과 완료 플래그를 초기화했습니다. 회전 중 새 바코드가 도착하면 다음 회전 전에 플래그를 확인하고 주문과 대조합니다.</p>
+    <h3 id="scan-reset">이전 스캔 데이터의 재사용 방지</h3>
+    <p>이전 상품의 바코드가 다음 판정에 쓰이지 않도록 스캔을 시작할 때마다 저장된 수신값과 완료 플래그를 초기화했습니다.</p>
     <figure class="scan-code">
       <pre><code><span class="t-c"># Task Planner가 스캔을 요청하면 실행</span>
 def <span class="t-f">execute_callback</span>(self, goal_handle):

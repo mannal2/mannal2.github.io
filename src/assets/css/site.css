@@ -404,7 +404,39 @@ html.js [data-island]:not(.is-ready) .seg-panel ~ .seg-panel { display: none; }
 .scan-code pre + pre { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 .scan-source a { white-space: nowrap; margin-left: 8px; }
 .scan-source { display: flex; justify-content: space-between; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: var(--text-meta); color: var(--ink-2); }
-#scan-http, #scan-reset { scroll-margin-top: 72px; }
+#scan-http, #scan-reset, #scan-control, #scan-comm, #barcode-validation { scroll-margin-top: 72px; }
+.comm-table td { vertical-align: top; }
+.comm-table td:nth-child(-n+2) { color: var(--ink); font-weight: 500; }
+@media (min-width: 521px) { .comm-table td:nth-child(-n+2) { white-space: nowrap; } }
+.comm-table + p { margin-top: 14px; }
+
+/* Control flow (vertical timeline with a loop block) */
+.flow { list-style: none; margin: 0 0 0 5px; padding: 0; border-left: 1px solid var(--line-strong); }
+.flow > li { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 7px 0 7px 20px; }
+.flow > li::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: calc(7px + var(--line-box) / 2 - 3.5px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--ink-3);
+}
+.flow-node { font-weight: 500; }
+.flow-note { font-size: var(--text-meta); color: var(--ink-3); }
+.flow > li.flow-loop { display: block; margin: 6px 0 6px 20px; padding: 10px 14px 8px; border: 1px dashed var(--line-strong); border-radius: 10px; background: var(--bg); }
+.flow > li.flow-loop::before { left: -25px; top: 16px; background: var(--ink); border-color: var(--ink); }
+.flow-loop-label { display: block; font-size: var(--text-meta); font-weight: 500; color: var(--ink-2); }
+.flow-loop ol { list-style: none; margin: 4px 0 0; padding: 0; counter-reset: loop; }
+.flow-loop li { counter-increment: loop; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 5px 0; border-top: 1px solid var(--line); }
+.flow-loop li:first-child { border-top: 0; }
+.flow-loop li::before { content: counter(loop) "."; width: 16px; font-size: var(--text-meta); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.flow-path { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: var(--text-meta); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.flow-path-label { display: block; font-weight: 500; color: var(--ink); }
+#scan-control > p + .fig + .facts { margin-top: 24px; }
+#scan-control > .scan-code + p { margin-top: 16px; }
 @media (max-width: 359px) {
   .scan-code pre { white-space: pre; overflow-x: auto; }
 }
@@ -415,12 +447,12 @@ html.js [data-island]:not(.is-ready) .seg-panel ~ .seg-panel { display: none; }
   #panel-angle-trials .dots { gap: 3px; }
   #panel-angle-trials .dots i { width: 8px; height: 8px; }
   #scanner-bridge .trace li { grid-template-columns: 1fr 1fr; }
-  :is(#barcode-validation, #scanner-bridge) .code code {
+  :is(#scan-guards, #scanner-bridge) .code code {
     min-width: 0;
     white-space: pre-wrap;
     padding: 0 12px;
   }
-  :is(#barcode-validation, #scanner-bridge) .line::before { display: none; }
+  :is(#scan-guards, #scanner-bridge) .line::before { display: none; }
 }
 .trade-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: var(--text-meta); font-variant-numeric: tabular-nums; }
 .trade-table th, .trade-table td { padding: 8px 6px; border-top: 1px solid var(--line); text-align: left; font-weight: 400; color: var(--ink-2); }
