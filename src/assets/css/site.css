@@ -437,6 +437,9 @@ html.js [data-island]:not(.is-ready) .seg-panel ~ .seg-panel { display: none; }
 .flow-path-label { display: block; font-weight: 500; color: var(--ink); }
 #scan-control > p + .fig + .facts { margin-top: 24px; }
 #scan-control > .scan-code + p { margin-top: 16px; }
+.reset-flow .trace { margin: 0; }
+.reset-flow .trace li { grid-template-columns: 8.5em 1fr; }
+.reset-flow .trace li > :first-child { white-space: nowrap; }
 @media (max-width: 359px) {
   .scan-code pre { white-space: pre; overflow-x: auto; }
 }

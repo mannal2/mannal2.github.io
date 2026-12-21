@@ -29,13 +29,13 @@
   <!-- 1. 전체 시스템 흐름과 담당 구간 -->
   <section id="system" class="enter" style="--delay: 150ms" data-toc="시스템과 역할">
     <h2>전체 시스템 흐름과 담당 구간</h2>
-    <p>저는 로봇이 집은 상품의 <strong>바코드를 스캔하고 주문과 대조하는 과정</strong>을 구현했습니다. 파지 제어 담당자와 인계 자세를 정하고, <code>Pick</code>이 끝나면 Task Planner가 <code>Scan</code>을 호출하도록 ROS 2 Action 규격을 맞췄습니다.</p>
+    <p>로봇이 집은 상품의 <strong>바코드를 스캔하고 주문과 대조하는 과정</strong>을 구현했습니다. 파지 제어 담당자와 인계 자세를 정하고, <code>Pick</code>이 끝나면 Task Planner가 <code>Scan</code>을 호출하도록 ROS 2 Action 규격을 맞췄습니다.</p>
 
     <figure class="fig" data-island="seg">
       <div class="seg-group" role="tablist" aria-label="시스템 흐름 보기 전환">
         <span class="seg-pill" aria-hidden="true"></span>
         <button type="button" role="tab" id="tab-pipe-all" aria-controls="panel-pipe-all" aria-selected="true">전체 4단계 흐름</button>
-        <button type="button" role="tab" id="tab-pipe-mine" aria-controls="panel-pipe-mine" aria-selected="false">내 담당 구간 상세</button>
+        <button type="button" role="tab" id="tab-pipe-mine" aria-controls="panel-pipe-mine" aria-selected="false">담당 구간 상세</button>
       </div>
 
       <div class="seg-panel" id="panel-pipe-all" role="tabpanel" aria-labelledby="tab-pipe-all">
@@ -143,16 +143,16 @@
           </ol>
         </li>
         <li><span class="flow-node">주문 바코드와 대조</span><span class="flow-note">수신 바코드 == 주문 바코드 → <code>is_corrected</code> · 스캔 실패면 건너뜀</span></li>
-        <li><span class="flow-node"><code>joint_6 = 0</code>으로 원복 · 스캐너 자세</span><span class="flow-note">속도 배율 0.4로 감속</span></li>
+        <li><span class="flow-node"><code>joint_6 = 0</code>으로 원복</span></li>
         <li><span class="flow-node">Action 결과 반환</span><span class="flow-note">성공 succeed · 실패 abort → Task Planner가 Place 호출</span></li>
       </ol>
       <p class="flow-path"><span class="flow-path-label">목표각 순서</span>0° → 15° → 30° → … → 345° → 359.8°(허용 범위 끝 6.28 rad) → 345° → … → 15° → 0° → 다시 정방향</p>
-      <figcaption>바코드 수신은 회전 동작 중에도 별도 콜백에서 기록되고, 루프는 다음 회전 직전에 이 값을 확인합니다.</figcaption>
+      <figcaption>바코드 수신은 회전 동작 중에도 별도 콜백에서 기록되고 루프는 다음 회전 직전에 이 값을 확인합니다.</figcaption>
     </figure>
 
     <dl class="facts">
       <dt>관절각 갱신</dt><dd>미리 만든 각도 목록에서 <code>joint_6</code> 값만 다음 각도로 바꿔 지정했고, 같은 각도는 건너뛰었습니다.</dd>
-      <dt>방향 전환</dt><dd>관절 한계와 케이블 감김을 피하려고, 한 바퀴(360°)나 허용 범위 끝에 닿으면 반대 방향으로 탐색했습니다.</dd>
+      <dt>방향 전환</dt><dd>관절 한계와 케이블 감김을 피하기위해 한 바퀴(360°)나 허용 범위 끝에 닿으면 반대 방향으로 탐색했습니다.</dd>
       <dt>범위 검사</dt><dd>경로를 계획하기 전에 <code>joint_6</code> 목표가 허용 범위(±6.28 rad) 안인지 확인하고, 벗어나면 바로 실패로 처리했습니다.</dd>
       <dt>동시 수신</dt><dd><code>ReentrantCallbackGroup</code>과 4스레드 <code>MultiThreadedExecutor</code>를 사용해 회전 중에도 <code>scan_done</code>을 받을 수 있게 했습니다.</dd>
     </dl>
@@ -222,7 +222,7 @@
         <div class="scan-source">Python · 일부 생략<a href="https://github.com/ssu-robotics-abc/team_abc_ws/blob/58a2b2ec5561a4eb9b25294543ec739ca1b65776/src/abc_manipulation/abc_manipulation/scan_barcode.py#L98-L137" target="_blank" rel="noopener">GitHub 원본 ↗</a></div>
       </div>
     </figure>
-    <p>회전할 때마다 멈춰서 인식을 기다리는 구조라서, 회전 간격에 따라 한 바퀴 동안 스캔을 시도하는 횟수가 달라졌습니다.</p>
+    <p>회전할 때마다 멈춰서 인식을 기다리는 구조이기 때문에 회전 간격에 따라 한 바퀴 동안 스캔을 시도하는 횟수가 달라집니다.</p>
   </section>
 
   <!-- 3. 회전 각도 비교와 15도 스캔 방식 채택 -->
@@ -280,7 +280,7 @@
 
   <section id="scanner-bridge" class="offscreen" data-toc="스캐너 연동">
     <h2>FastAPI–ROS 2 기반 스마트폰 스캐너 연동</h2>
-    <p>전용 스캐너의 비용과 유선 연결 제약 때문에 <strong>Flutter 스캐너 앱</strong>을 개발했습니다. 앱을 개발하기 전에, 내부 Wi-Fi에 연결한 스마트폰에서 로봇 시스템과 연결된 PC의 FastAPI 테스트 서버에 접속할 수 있는지 먼저 확인했습니다.</p>
+    <p>전용 스캐너의 비용과 유선 연결 제약 때문에 <strong>Flutter 스캐너 앱</strong>을 개발했습니다. 앱을 개발하기 전, 학교 내부 Wi-Fi에 연결한 스마트폰에서 로봇 시스템과 연결된 PC의 FastAPI 테스트 서버에 접속할 수 있는지 먼저 확인했습니다.</p>
     <p>스캐너 앱과 로봇 사이에서 바코드 정보를 중계하도록 <strong>FastAPI 서버에 ROS 2 노드</strong>를 두고, 등록된 상품의 바코드를 <a href="https://github.com/ssu-robotics-abc/FastAPI/blob/cc7a0fef1f2d58eb6c003304241f85f0a19f2133/app/services/ros2_service.py#L14-L31" target="_blank" rel="noopener"><code>scan_done</code> 토픽</a>으로 발행했습니다.</p>
 
     <h3 id="scan-comm">통신 구간별 방식과 선택 근거</h3>
@@ -290,12 +290,12 @@
         <tr><th scope="col">통신 구간</th><th scope="col">방식</th><th scope="col">선택 이유</th></tr>
       </thead>
       <tbody>
-        <tr><td>Task Planner → Scan</td><td>ROS 2 Action</td><td>스캔 작업을 요청하고, 진행 상태는 피드백으로, 스캔 성공·주문 일치 여부는 결과로 받아 Place 위치를 정했습니다.</td></tr>
-        <tr><td>FastAPI → Scan</td><td>ROS 2 Topic</td><td>회전 중 언제든 발생하는 바코드 인식 이벤트를 응답 없이 한 방향으로 전달하면 충분했습니다.</td></tr>
-        <tr><td>Flutter 앱 → FastAPI</td><td>HTTP POST</td><td>인식할 때마다 바코드를 한 번 보내고, 응답(상품명 또는 404)을 앱 화면에 표시했습니다.</td></tr>
+        <tr><td>Task Planner → Scan</td><td>ROS 2 Action</td><td>스캔 작업을 요청하고 진행 상태는 피드백으로, 스캔 성공·주문 일치 여부는 결과로 받아 Place 위치를 정했습니다.</td></tr>
+        <tr><td>FastAPI → Scan</td><td>ROS 2 Topic</td><td>회전 중 발생하는 바코드 인식 이벤트는 응답 없는 단방향 전달만으로 충분했습니다.</td></tr>
+        <tr><td>Flutter 앱 → FastAPI</td><td>HTTP POST</td><td>인식할 때마다 바코드를 한 번 보내고 응답(상품명 또는 404)을 앱 화면에 표시했습니다.</td></tr>
       </tbody>
     </table>
-    <p>Action은 파지·중앙 제어 담당 팀원과 상의해 정한 단계 간 인계 규격이고, Topic과 HTTP 구간의 방식과 메시지 형식은 제가 정했습니다.</p>
+    
 
     <figure class="fig" data-island="seg">
       <div class="seg-group" role="tablist" aria-label="스캔 데이터 검증 및 분기 흐름">
@@ -355,10 +355,11 @@
 }</code></pre>
       <div class="scan-source">Dart · 일부 생략<a href="https://github.com/ssu-robotics-abc/scan_app/blob/6d531e1ca3dd3ed2459396640e54c9581380c8dd/lib/main.dart#L139-L158" target="_blank" rel="noopener">GitHub 원본 ↗</a></div>
     </figure>
+    <p></p>
     <p>바코드 일부를 가리고 스캔해 보니 불완전한 값은 서버로 전송되지 않는 것을 확인했습니다.</p>
 
     <h3 id="scan-http">중복 HTTP 요청 방지</h3>
-    <p>카메라가 바코드를 연속으로 읽어도 HTTP POST 요청을 중복해서 보내지 않도록 <code>_isProcessing</code>으로 추가 인식을 막았습니다. 이전 요청이 완료되면 다시 요청을 보낼 수 있습니다.</p>
+    <p>카메라가 바코드를 연속으로 읽어도 HTTP POST 요청을 중복해서 보내지 않도록 <code>_isProcessing</code>으로 추가 인식을 막았습니다. 이전 요청이 완료된 후에 다시 요청을 보낼 수 있습니다.</p>
     <figure class="scan-code">
       <pre><code>if (<b>_isProcessing</b>) return;
 <b>_isProcessing</b> = true;
@@ -372,28 +373,17 @@ try {
 
     <h3 id="scan-reset">이전 스캔 데이터의 재사용 방지</h3>
     <p>이전 상품의 바코드가 다음 판정에 쓰이지 않도록 스캔을 시작할 때마다 저장된 수신값과 완료 플래그를 초기화했습니다.</p>
-    <figure class="scan-code">
-      <pre><code><span class="t-c"># Task Planner가 스캔을 요청하면 실행</span>
-def <span class="t-f">execute_callback</span>(self, goal_handle):
-    self.<b>is_scanned</b> = False
-    self.<b>received_product_id</b> = None
-
-    { 스캐너 앞에서 회전하며 수신 대기 }
-    if success_scan:
-        result.is_corrected = (
-            self.<b>received_product_id</b>
-            == product_id_str
-        )
-    { 자세 복귀 후 판정 결과 반환 }
-
-<span class="t-c"># scan_done 토픽 수신 시 실행</span>
-def <span class="t-f">scan_callback</span>(self, msg):
-    self.<b>received_product_id</b> = msg.data
-    self.<b>is_scanned</b> = True</code></pre>
-      <figcaption class="scan-source">Python · 일부 생략<a href="https://github.com/ssu-robotics-abc/team_abc_ws/blob/58a2b2ec5561a4eb9b25294543ec739ca1b65776/src/abc_manipulation/abc_manipulation/scan_barcode.py#L82-L207" target="_blank" rel="noopener">GitHub 원본 ↗</a></figcaption>
+    <figure class="scan-code reset-flow">
+      <ol class="trace">
+        <li><span>스캔 시작</span><span><code><b>is_scanned</b> = False</code>, <code><b>received_product_id</b> = None</code></span></li>
+        <li><span>회전 탐색</span><span>다음 회전 전마다 <code><b>is_scanned</b></code> 확인 → <code>True</code>면 탐색 종료</span></li>
+        <li><span><code>scan_done</code> 수신</span><span><code><b>received_product_id</b></code> = 바코드, <code><b>is_scanned</b> = True</code></span></li>
+        <li><span>판정</span><span><code><b>received_product_id</b></code> == 주문 바코드 → 일치 여부 반환</span></li>
+      </ol>
+      <figcaption class="scan-source">흐름 요약<a href="https://github.com/ssu-robotics-abc/team_abc_ws/blob/58a2b2ec5561a4eb9b25294543ec739ca1b65776/src/abc_manipulation/abc_manipulation/scan_barcode.py#L82-L207" target="_blank" rel="noopener">관련 코드 ↗</a></figcaption>
     </figure>
     <p></p>
-    <p>다만 이전 스캔 메시지가 네트워크 지연으로 다음 스캔 이후에 도착하면 초기화만으로는 구분할 수 없습니다. 이런 상황까지 고려하면 스캔 요청마다 식별자를 붙여 현재 작업에 맞는 메시지만 처리하도록 개선할 수 있습니다.</p>
+    <p>다만 이전 스캔 메시지가 네트워크 지연으로 다음 스캔 이후에 도착하면 초기화만으로는 구분할 수 없습니다. 이런 상황에 대비해 스캔 요청마다 식별자를 부여하여 현재 스캔에 해당하는 메시지만 처리하도록 개선할 수 있습니다.</p>
   </section>
 
 </main>
