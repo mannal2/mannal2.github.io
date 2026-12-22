@@ -169,7 +169,7 @@ const unescape = (s) =>
     .replace(/&amp;/g, "&");
 
 function dedent(s) {
-  const lines = s
+  const lines = s.replace(/\r\n/g, "\n")
     .replace(/^\s*\n/, "")
     .replace(/\s+$/, "")
     .split("\n");

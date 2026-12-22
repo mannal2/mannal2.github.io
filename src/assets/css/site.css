@@ -218,9 +218,23 @@ html:not(.js) .row:hover { background: var(--fill); }
 .fig { margin-top: 28px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 .fig figcaption { margin-top: 16px; font-size: var(--text-meta); color: var(--ink-3); }
 
-/* App screenshots side by side inside .fig */
+/* SsuTudy app screenshots */
+.friend-shot { margin-top: 16px; }
+.friend-shot img, .shots img { display: block; max-width: 100%; height: auto; margin: auto; border: 1px solid var(--line); border-radius: 10px; }
+.friend-shot img { width: 230px; }
 .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 278px)); justify-content: center; gap: 16px; }
-.shots img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+.shots img { width: 100%; }
+.course-shots .seg-group, .shots figcaption { display: none; }
+@media (min-width: 521px) {
+  .shots > figure[hidden] { display: block; }
+}
+@media (max-width: 520px) {
+  .friend-shot img { width: 240px; }
+  .course-shots > figcaption { display: none; }
+  html.js .course-shots .seg-group { display: flex; width: fit-content; margin: 0 auto 16px; }
+  .shots { grid-template-columns: minmax(0, 278px); }
+  .shots figcaption { display: block; }
+}
 
 .seg-group {
   position: relative;
@@ -295,51 +309,85 @@ html.js [data-island]:not(.is-ready) .seg-panel ~ .seg-panel { display: none; }
 .pipe-arrow { font-size: var(--text-meta); color: var(--ink-3); user-select: none; }
 .pipe-branch { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: var(--text-meta); color: var(--ink-3); }
 
-/* Both comparisons share the same boundary between the two queries. */
-.query-plot {
-  position: relative;
+.fig.query-chart { background: var(--bg); }
+.query-compare {
+  --gutter: 20px;
+  --arm: 17px;
+  --label: 28px;
   display: grid;
-  grid-template-columns: 76px 1fr;
-  align-items: center;
-  row-gap: 14px;
-  margin-top: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 16px;
   font-size: var(--text-meta);
 }
-.query-scale, .query-track {
+.query-compare > div { position: relative; display: grid; grid-template-rows: subgrid; grid-row: span 5; }
+.query-compare > div:first-child { padding-right: var(--gutter); }
+.query-compare > div + div { border-left: 1px solid var(--line-strong); padding-left: var(--gutter); }
+.query-compare strong { color: var(--ink-2); font-weight: 500; margin-bottom: 12px; }
+.query-compare ol {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  list-style: none;
+  padding: 0;
 }
-.query-scale { grid-column: 2; color: var(--ink-2); }
-.query-scale b { position: absolute; left: 50%; transform: translateX(-50%); color: var(--ink); font-weight: 600; }
-.query-scale span:last-child { text-align: right; }
-.query-track { height: 36px; background: linear-gradient(var(--line-strong),var(--line-strong)) center / 100% 1px no-repeat; }
-.query-track::before {
+.query-compare ol, .query-result { margin-left: var(--arm); }
+.query-compare li { position: relative; padding: 0 0 18px var(--label); line-height: 1.55; }
+.query-compare li::before, .query-result span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--bg);
+  line-height: 1;
+}
+.query-compare li::before { content: counter(list-item); position: absolute; left: 0; }
+.query-compare > div::before, .query-compare ol::after {
   content: "";
   position: absolute;
-  left: 50%;
-  top: -14px;
-  bottom: 0;
-  border-left: 1px dashed var(--ink-2);
+  top: 9.5px;
+  border: 1px solid var(--ink-3);
 }
-.query-track:last-child::before { bottom: -6px; }
-.query-track span { display: flex; align-items: center; justify-content: center; height: 100%; font-weight: 500; }
-.query-wait {
-  background: repeating-linear-gradient(-45deg, var(--fill) 0 4px, #e8e8ea 4px 5px);
-  border: 1px solid var(--line-strong);
-  border-radius: 6px 0 0 6px;
+/* 조회에서 결과까지 왼쪽으로 연결 */
+.query-compare > div::before {
+  grid-row: 3 / 5;
+  left: 0;
+  bottom: -23.5px;
+  width: calc(var(--arm) - 2px);
+  border-right: 0;
+  border-radius: 5px 0 0 5px;
 }
-.query-event { position: relative; justify-self: center; gap: 6px; padding: 0 10px; background: var(--surface); }
-.query-event b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: var(--text-heading); line-height: 1; }
-.query-event.early b { background: var(--bg); border: 1px solid var(--ink); }
-.query-event.ready { grid-column: 2; }
-.query-event.ready b { background: var(--ink); color: var(--bg); }
-.query-chart figcaption { color: var(--ink-2); }
-@media (max-width: 440px) {
-  .fig.query-chart { padding: 14px 12px; }
-  .query-plot { grid-template-columns: 60px 1fr; }
-  .query-event { padding: 0 3px; gap: 3px; }
+.query-compare > div + div::before { grid-row: 4 / 5; left: var(--gutter); }
+/* 학번 요청에서 수신까지 오른쪽으로 연결 */
+.query-compare ol::after {
+  grid-row: 1 / 3;
+  left: calc(var(--label) + 7em);
+  right: 0;
+  max-width: 3em;
+  bottom: -10.5px;
+  border-left: 0;
+  border-radius: 0 5px 5px 0;
+}
+.query-compare > div + div ol::after { grid-row: 1 / 2; }
+.query-compare > div:first-child .query-focus { padding-right: 9px; }
+.query-compare small { display: block; margin-top: 3px; font-size: inherit; font-weight: 400; color: var(--ink-2); }
+.query-focus { font-weight: 600; }
+.query-result { display: flex; align-items: center; gap: 6px; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 500; }
+.query-result span { border-color: var(--ink); }
+.query-compare .query-focus::before, .query-compare > div:last-child .query-result span { color: var(--bg); background: var(--ink); }
+@media (max-width: 520px) {
+  .fig.query-chart { padding: 14px 6px; }
+  .query-compare { --gutter: 6px; --arm: 10px; --label: 23px; }
+  .query-compare li { padding-bottom: 15px; }
+}
+
+@media (max-width: 359px) {
+  .fig.query-chart { padding-inline: 3px; }
+  .query-compare { --gutter: 4px; --arm: 9px; --label: 20px; }
+  .query-compare li::before { width: 17px; height: 17px; top: 1.5px; }
+  .query-result { gap: 3px; }
 }
 
 /* SsuTudy step-by-step example */
@@ -399,7 +447,7 @@ html.js [data-island]:not(.is-ready) .seg-panel ~ .seg-panel { display: none; }
 .scan-messages dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .scan-messages code { white-space: normal; }
 .scan-code { margin: 16px 0 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.scan-code pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.scan-code pre { white-space: pre; overflow-x: auto; }
 .scan-code b { color: #0369a1; font-weight: 400; }
 .scan-code .t-c { font-style: normal; color: var(--ink-2); }
 .scan-code pre strong { color: var(--ink); font-weight: 400; }
@@ -443,9 +491,6 @@ html.js [data-island]:not(.is-ready) .seg-panel ~ .seg-panel { display: none; }
 .reset-flow .trace { margin: 0; }
 .reset-flow .trace li { grid-template-columns: 8.5em 1fr; }
 .reset-flow .trace li > :first-child { white-space: nowrap; }
-@media (max-width: 359px) {
-  .scan-code pre { white-space: pre; overflow-x: auto; }
-}
 @media (max-width: 440px) {
   .scan-code { padding: 12px; }
   #scanner-bridge .seg-group button { padding-inline: 10px; }
