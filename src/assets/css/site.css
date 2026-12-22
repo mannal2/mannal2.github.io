@@ -172,6 +172,7 @@ html:not(.js) .row:hover { background: var(--fill); }
 }
 .prose .icon-link:hover { color: var(--ink); background: var(--fill); border-color: var(--line-strong); }
 .prose .icon-link svg { width: 16px; height: 16px; }
+.prose .icon-link.has-label { display: inline-flex; align-items: center; gap: 6px; width: auto; padding: 0 12px 0 10px; font-size: var(--text-meta); }
 .case-head .meta { margin-top: 8px; }
 .lead { margin-top: 24px; color: var(--ink-2); }
 
@@ -216,6 +217,10 @@ html:not(.js) .row:hover { background: var(--fill); }
    ========================================================================== */
 .fig { margin-top: 28px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 .fig figcaption { margin-top: 16px; font-size: var(--text-meta); color: var(--ink-3); }
+
+/* App screenshots side by side inside .fig */
+.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 278px)); justify-content: center; gap: 16px; }
+.shots img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
 
 .seg-group {
   position: relative;
@@ -329,10 +334,7 @@ html.js [data-island]:not(.is-ready) .seg-panel ~ .seg-panel { display: none; }
 .query-event b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: var(--text-heading); line-height: 1; }
 .query-event.early b { background: var(--bg); border: 1px solid var(--ink); }
 .query-event.ready { grid-column: 2; }
-.query-event.ready b, .query-open { background: var(--ink); color: var(--bg); }
-.query-open { border-radius: 0 6px 6px 0; }
-.query-open:only-child { grid-column: 1 / -1; border-radius: 6px; }
-.screens .query-track:last-child::before { border-color: var(--ink-2); bottom: 100%; }
+.query-event.ready b { background: var(--ink); color: var(--bg); }
 .query-chart figcaption { color: var(--ink-2); }
 @media (max-width: 440px) {
   .fig.query-chart { padding: 14px 12px; }
@@ -437,6 +439,7 @@ html.js [data-island]:not(.is-ready) .seg-panel ~ .seg-panel { display: none; }
 .flow-path-label { display: block; font-weight: 500; color: var(--ink); }
 #scan-control > p + .fig + .facts { margin-top: 24px; }
 #scan-control > .scan-code + p { margin-top: 16px; }
+#course-response > .scan-code + p { margin-top: 16px; }
 .reset-flow .trace { margin: 0; }
 .reset-flow .trace li { grid-template-columns: 8.5em 1fr; }
 .reset-flow .trace li > :first-child { white-space: nowrap; }
