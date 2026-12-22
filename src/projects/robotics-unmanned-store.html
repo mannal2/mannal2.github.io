@@ -165,60 +165,60 @@
         <button type="button" role="tab" id="tab-j6-cmd" aria-controls="panel-j6-cmd" aria-selected="false">관절 명령</button>
       </div>
       <div class="seg-panel" id="panel-j6-loop" role="tabpanel" aria-labelledby="tab-j6-loop">
-        <pre><code>def <span class="t-f">sweep_joint_6_for_scan</span>(self, start_wait_time, timeout_duration):
+        <pre data-hl="python">def sweep_joint_6_for_scan(self, start_wait_time, timeout_duration):
     start_j6 = self.joints_scanner["joint_6"]
-    step_rotation = math.radians(<b>15.0</b>)
+    step_rotation = math.radians(15.0)
     scan_goal_joints = self.joints_scanner.copy()
     target_positions = self._make_joint_6_scan_positions(start_j6, step_rotation)
 
-    while not self.<b>is_scanned</b>:
+    while not self.is_scanned:
         for target_j6 in target_positions:
-            if self.<b>is_scanned</b>:
+            if self.is_scanned:
                 return True
-            if (time.time() - start_wait_time) &gt; <b>timeout_duration</b>:
+            if (time.time() - start_wait_time) &gt; timeout_duration:
                 return False
-            { 직전 목표각과 같으면 건너뜀 }
-            scan_goal_joints[<b>"joint_6"</b>] = target_j6
+            # 직전 목표각과 같으면 건너뜀
+            scan_goal_joints["joint_6"] = target_j6
             if not self.plan_and_execute_joints(
                     scan_goal_joints, planner_id="PTP", v_scale=0.8, a_scale=0.2):
                 return False
-            time.sleep(<b>1.5</b>)
-    return self.is_scanned</code></pre>
+            time.sleep(1.5)
+    return self.is_scanned</pre>
         <div class="scan-source">Python · 일부 생략<a href="https://github.com/ssu-robotics-abc/team_abc_ws/blob/58a2b2ec5561a4eb9b25294543ec739ca1b65776/src/abc_manipulation/abc_manipulation/scan_barcode.py#L139-L166" target="_blank" rel="noopener">GitHub 원본 ↗</a></div>
       </div>
       <div class="seg-panel" id="panel-j6-path" role="tabpanel" aria-labelledby="tab-j6-path" hidden>
-        <pre><code>def <span class="t-f">_make_joint_6_scan_positions</span>(self, start_j6, step):
-    <span class="t-c"># 제한시간 동안 joint_6를 정방향/역방향으로 왕복 회전</span>
+        <pre data-hl="python">def _make_joint_6_scan_positions(self, start_j6, step):
+    # 제한시간 동안 joint_6를 정방향/역방향으로 왕복 회전
     forward_positions = []
-    end_j6 = min(start_j6 + math.radians(360.0), <b>JOINT_6_MAX</b>)
+    end_j6 = min(start_j6 + math.radians(360.0), JOINT_6_MAX)
     current = start_j6 + step
     while current &lt; end_j6:
         forward_positions.append(current)
         current += step
     forward_positions.append(end_j6)
-    backward_positions = list(<b>reversed</b>([start_j6] + forward_positions[:-1]))
-    return forward_positions + backward_positions</code></pre>
+    backward_positions = list(reversed([start_j6] + forward_positions[:-1]))
+    return forward_positions + backward_positions</pre>
         <div class="scan-source">Python<a href="https://github.com/ssu-robotics-abc/team_abc_ws/blob/58a2b2ec5561a4eb9b25294543ec739ca1b65776/src/abc_manipulation/abc_manipulation/scan_barcode.py#L168-L178" target="_blank" rel="noopener">GitHub 원본 ↗</a></div>
       </div>
       <div class="seg-panel" id="panel-j6-cmd" role="tabpanel" aria-labelledby="tab-j6-cmd" hidden>
-        <pre><code>def <span class="t-f">plan_and_execute_joints</span>(self, joint_goal, planner_id=None,
+        <pre data-hl="python">def plan_and_execute_joints(self, joint_goal, planner_id=None,
                             v_scale=None, a_scale=None):
-    if not (<b>JOINT_6_MIN</b> &lt;= joint_goal["joint_6"] &lt;= <b>JOINT_6_MAX</b>):
+    if not (JOINT_6_MIN &lt;= joint_goal["joint_6"] &lt;= JOINT_6_MAX):
         return False
-    { 지원 플래너(PTP·LIN) 확인 }
+    # 지원 플래너(PTP·LIN) 확인
     self.arm.set_start_state_to_current_state()
-    self.arm.<b>set_goal_state</b>(
+    self.arm.set_goal_state(
         motion_plan_constraints=self.build_joint_constraints(joint_goal))
 
     req_params = PlanRequestParameters(self.robot)
     req_params.planning_pipeline = "pilz_industrial_motion_planner"
     req_params.planner_id = planner_id
-    { 속도·가속도 배율 지정 }
-    plan_result = self.arm.<b>plan</b>(parameters=req_params)
-    { 범위 초과·계획 실패·예외 시 False 반환 }
-    self.robot.<b>execute</b>(group_name=GROUP_NAME,
+    # 속도·가속도 배율 지정
+    plan_result = self.arm.plan(parameters=req_params)
+    # 범위 초과·계획 실패·예외 시 False 반환
+    self.robot.execute(group_name=GROUP_NAME,
                        robot_trajectory=plan_result.trajectory, blocking=True)
-    return True</code></pre>
+    return True</pre>
         <div class="scan-source">Python · 일부 생략<a href="https://github.com/ssu-robotics-abc/team_abc_ws/blob/58a2b2ec5561a4eb9b25294543ec739ca1b65776/src/abc_manipulation/abc_manipulation/scan_barcode.py#L98-L137" target="_blank" rel="noopener">GitHub 원본 ↗</a></div>
       </div>
     </figure>
@@ -349,10 +349,10 @@
     <p>DB에 등록된 캔이 앱에서 미등록 상품으로 표시됐습니다. DB에 저장된 바코드 값은 정확해서 앱이 서버로 보낸 값을 확인해 보니, <strong>13자리 중 11~12자리만 스캔되어 서버로 전송</strong>되고 있었습니다.</p>
     <p>Flutter 앱에서 상품 바코드 형식을 EAN-13으로 제한하고, <a href="https://github.com/ssu-robotics-abc/scan_app/blob/6d531e1ca3dd3ed2459396640e54c9581380c8dd/lib/main.dart#L139-L158" target="_blank" rel="noopener">정규식 <code>^\d{13}$</code></a>으로 숫자 13자리인지 확인했습니다.</p>
     <figure class="scan-code">
-      <pre><code>if (barcode.format == BarcodeFormat.<b>ean13</b> &amp;&amp;
-    <b>_ean13Pattern</b>.hasMatch(value)) {
+      <pre data-hl="dart">if (barcode.format == BarcodeFormat.ean13 &amp;&amp;
+    _ean13Pattern.hasMatch(value)) {
   return barcode;
-}</code></pre>
+}</pre>
       <div class="scan-source">Dart · 일부 생략<a href="https://github.com/ssu-robotics-abc/scan_app/blob/6d531e1ca3dd3ed2459396640e54c9581380c8dd/lib/main.dart#L139-L158" target="_blank" rel="noopener">GitHub 원본 ↗</a></div>
     </figure>
     <p></p>
@@ -361,13 +361,13 @@
     <h3 id="scan-http">중복 HTTP 요청 방지</h3>
     <p>카메라가 바코드를 연속으로 읽어도 HTTP POST 요청을 중복해서 보내지 않도록 <code>_isProcessing</code>으로 추가 인식을 막았습니다. 이전 요청이 완료된 후에 다시 요청을 보낼 수 있습니다.</p>
     <figure class="scan-code">
-      <pre><code>if (<b>_isProcessing</b>) return;
-<b>_isProcessing</b> = true;
+      <pre data-hl="dart">if (_isProcessing) return;
+_isProcessing = true;
 try {
-  <span class="t-c">{ 바코드 검증 및 HTTP 요청 }</span>
+  // 바코드 검증 및 HTTP 요청
 } finally {
-  <b>_isProcessing</b> = false;
-}</code></pre>
+  _isProcessing = false;
+}</pre>
       <div class="scan-source">Dart · 일부 생략<a href="https://github.com/ssu-robotics-abc/scan_app/blob/6d531e1ca3dd3ed2459396640e54c9581380c8dd/lib/main.dart#L68-L135" target="_blank" rel="noopener">GitHub 원본 ↗</a></div>
     </figure>
 

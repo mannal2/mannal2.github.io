@@ -19,7 +19,7 @@
   --line-box: calc(var(--text-body) * var(--leading));
 
   --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Pretendard Variable", monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -488,6 +488,7 @@ html.js [data-island]:not(.is-ready) .seg-panel ~ .seg-panel { display: none; }
 }
 .code-copy:hover { color: var(--ink); border-color: var(--line-strong); }
 .code pre, .scan-code pre { margin: 0; font-family: var(--mono); font-size: var(--text-meta); line-height: 1.7; tab-size: 2; }
+.code pre code, .scan-code pre code { font-family: inherit; font-size: inherit; }
 .code pre { padding: 44px 0 16px; overflow-x: auto; counter-reset: line; }
 .code code { display: block; min-width: max-content; padding-right: 20px; }
 .code .line { counter-increment: line; }

@@ -103,6 +103,12 @@ const KEYWORDS = new Set(
     "return static super switch synchronized this throw throws true try typeof var void while yield"
   ).split(" "),
 );
+const PY_KEYWORDS = new Set(
+  (
+    "False None True and as assert async await break class continue def del elif else except finally for from global if " +
+    "import in is lambda nonlocal not or pass raise return try while with yield"
+  ).split(" "),
+);
 const BUILTIN_TYPES = new Set(
   "string number boolean int long double float char byte short any unknown never".split(
     " ",
@@ -110,11 +116,14 @@ const BUILTIN_TYPES = new Set(
 );
 const TOKEN =
   /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(@[A-Za-z_]\w*)|(\b\d[\d_]*(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+const PY_TOKEN = new RegExp(TOKEN.source.replace("\\/\\/[^\\n]*", "#[^\\n]*"), "g");
 
-function tokenize(code) {
+function tokenize(code, lang) {
+  const python = lang === "python";
+  const keywords = python ? PY_KEYWORDS : KEYWORDS;
   const out = [];
   let last = 0;
-  for (const m of code.matchAll(TOKEN)) {
+  for (const m of code.matchAll(python ? PY_TOKEN : TOKEN)) {
     if (m.index > last) out.push(["", code.slice(last, m.index)]);
     const [text, comment, str, attr, num, ident] = m;
     let cls = "";
@@ -123,9 +132,12 @@ function tokenize(code) {
     else if (attr) cls = "a";
     else if (num) cls = "n";
     else if (ident) {
-      if (KEYWORDS.has(ident)) cls = "k";
+      const rest = code.slice(m.index + text.length);
+      if (lang === "firestore")
+        cls = /^\s*:/.test(rest) ? "k" : rest[0] === "/" ? "t" : "";
+      else if (keywords.has(ident)) cls = "k";
       else if (BUILTIN_TYPES.has(ident) || /^[A-Z]/.test(ident)) cls = "t";
-      else if (/^\s*\(/.test(code.slice(m.index + text.length))) cls = "f";
+      else if (/^\s*\(/.test(rest)) cls = "f";
     }
     out.push([cls, text]);
     last = m.index + text.length;
@@ -134,9 +146,9 @@ function tokenize(code) {
   return out;
 }
 
-function highlight(code) {
+function highlight(code, lang) {
   const lines = [""];
-  for (const [cls, text] of tokenize(code)) {
+  for (const [cls, text] of tokenize(code, lang)) {
     text.split("\n").forEach((part, i) => {
       if (i) lines.push("");
       if (part)
@@ -167,11 +179,18 @@ function dedent(s) {
   return lines.map((l) => l.slice(indent)).join("\n");
 }
 
+// data-lang: framed block with a copy button. data-hl: colors only, for .scan-code.
 const applyCode = (html) =>
-  html.replace(
+  html
+    .replace(
+      /<pre data-hl="(\w+)">([\s\S]*?)<\/pre>/g,
+      (m, lang, raw) =>
+        `<pre><code>${highlight(dedent(unescape(raw)), lang)}</code></pre>`,
+    )
+    .replace(
     /<pre data-lang="(\w+)">([\s\S]*?)<\/pre>/g,
     (m, lang, raw) =>
-      `<figure class="code"><div class="code-bar"><span class="code-lang">${lang}</span><button class="code-copy" type="button">복사</button></div><pre><code>${highlight(dedent(unescape(raw)))}</code></pre></figure>`,
+      `<figure class="code"><div class="code-bar"><span class="code-lang">${lang}</span><button class="code-copy" type="button">복사</button></div><pre><code>${highlight(dedent(unescape(raw)), lang)}</code></pre></figure>`,
   );
 
 // ---- Light JS minify (comment lines, indentation, blank lines) --------------
