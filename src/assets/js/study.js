@@ -13,7 +13,7 @@ function setupCourse(root) {
   const course = { courseNum: number, courseName: decode(name), courseTime };
   const slides = [
     {
-      title: 'Ajax 응답 · 가상 데이터로 재구성',
+      title: 'Ajax 응답',
       text: `<updates> … <content><![CDATA[
   … 비고 …
 ${row}
@@ -27,13 +27,13 @@ ${row}
       text: `>(\\d{10})<\nlsTextView--wrap">(.*)</span></span>\n\n${row.split('\n').slice(0, 2).join('\n')}`,
       highlight: number,
       second: name,
-      note: '10자리 숫자를 강의번호로 읽고 뒤따르는 강의명에서 태그 안의 문자열을 추출합니다.',
+      note: '10자리 강의번호를 찾고, 그 뒤에 있는 HTML 태그에서 강의명을 추출합니다.',
     },
     {
       title: '정규표현식 · 두 요일과 공통 시간',
       text: `${time[0]}\n\n요일     ${time[1]} · ${time[2]}\n시작     ${time[3]}:${time[4]}\n종료     ${time[5]}:${time[6]}\n강의실   ${time[7]}`,
       highlight: '월&#x20;수',
-      note: '두 요일 패턴을 먼저 적용해 월요일과 수요일을 각각 읽고 공통 수업 시간과 강의실을 찾습니다.',
+      note: '월요일과 수요일을 각각 읽고 공통 수업 시간과 강의실을 찾습니다.',
     },
     {
       title: '문자 복원과 요일 분리',

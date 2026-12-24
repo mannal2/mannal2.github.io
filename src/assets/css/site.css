@@ -309,85 +309,52 @@ html.js [data-island]:not(.is-ready) .seg-panel ~ .seg-panel { display: none; }
 .pipe-arrow { font-size: var(--text-meta); color: var(--ink-3); user-select: none; }
 .pipe-branch { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: var(--text-meta); color: var(--ink-3); }
 
-.fig.query-chart { background: var(--bg); }
-.query-compare {
-  --gutter: 20px;
-  --arm: 17px;
-  --label: 28px;
+.course-sources {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 16px;
-  font-size: var(--text-meta);
+  text-align: center;
+  background: var(--bg);
+  --branch: 1px solid var(--ink-3);
 }
-.query-compare > div { position: relative; display: grid; grid-template-rows: subgrid; grid-row: span 5; }
-.query-compare > div:first-child { padding-right: var(--gutter); }
-.query-compare > div + div { border-left: 1px solid var(--line-strong); padding-left: var(--gutter); }
-.query-compare strong { color: var(--ink-2); font-weight: 500; margin-bottom: 12px; }
-.query-compare ol {
-  position: relative;
-  display: grid;
-  grid-template-rows: subgrid;
-  grid-row: span 3;
-  list-style: none;
-  padding: 0;
+.course-sources > strong { grid-column: 1 / -1; }
+.course-sources > strong::after, .course-sources code::after {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 14px;
+  margin: 6px auto 0;
+  border-left: var(--branch);
 }
-.query-compare ol, .query-result { margin-left: var(--arm); }
-.query-compare li { position: relative; padding: 0 0 18px var(--label); line-height: 1.55; }
-.query-compare li::before, .query-result span {
+.course-sources > div { font-size: var(--text-meta); word-break: keep-all; text-wrap: balance; }
+.course-sources > div::before {
+  content: "";
+  display: block;
+  width: 50%;
+  height: 14px;
+  margin: 0 0 6px auto;
+  border-top: var(--branch);
+  border-left: var(--branch);
+  border-top-left-radius: 5px;
+}
+.course-sources > div + div::before { margin-inline: 0 auto; transform: scaleX(-1); }
+.course-sources code { display: block; border: 0; background: none; color: var(--ink-2); padding: 0; }
+.course-sources ul { display: inline-grid; gap: 6px; list-style: none; padding: 0; margin: 8px 0 0; }
+.course-sources li { display: flex; align-items: center; gap: 6px; }
+.course-sources li span {
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  background: var(--bg);
+  width: 18px;
+  height: 18px;
   line-height: 1;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
 }
-.query-compare li::before { content: counter(list-item); position: absolute; left: 0; }
-.query-compare > div::before, .query-compare ol::after {
-  content: "";
-  position: absolute;
-  top: 9.5px;
-  border: 1px solid var(--ink-3);
-}
-/* 조회에서 결과까지 왼쪽으로 연결 */
-.query-compare > div::before {
-  grid-row: 3 / 5;
-  left: 0;
-  bottom: -23.5px;
-  width: calc(var(--arm) - 2px);
-  border-right: 0;
-  border-radius: 5px 0 0 5px;
-}
-.query-compare > div + div::before { grid-row: 4 / 5; left: var(--gutter); }
-/* 학번 요청에서 수신까지 오른쪽으로 연결 */
-.query-compare ol::after {
-  grid-row: 1 / 3;
-  left: calc(var(--label) + 7em);
-  right: 0;
-  max-width: 3em;
-  bottom: -10.5px;
-  border-left: 0;
-  border-radius: 0 5px 5px 0;
-}
-.query-compare > div + div ol::after { grid-row: 1 / 2; }
-.query-compare > div:first-child .query-focus { padding-right: 9px; }
-.query-compare small { display: block; margin-top: 3px; font-size: inherit; font-weight: 400; color: var(--ink-2); }
-.query-focus { font-weight: 600; }
-.query-result { display: flex; align-items: center; gap: 6px; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 500; }
-.query-result span { border-color: var(--ink); }
-.query-compare .query-focus::before, .query-compare > div:last-child .query-result span { color: var(--bg); background: var(--ink); }
+.course-sources li .missing { background: var(--bg); color: var(--ink); }
 @media (max-width: 520px) {
-  .fig.query-chart { padding: 14px 6px; }
-  .query-compare { --gutter: 6px; --arm: 10px; --label: 23px; }
-  .query-compare li { padding-bottom: 15px; }
-}
-
-@media (max-width: 359px) {
-  .fig.query-chart { padding-inline: 3px; }
-  .query-compare { --gutter: 4px; --arm: 9px; --label: 20px; }
-  .query-compare li::before { width: 17px; height: 17px; top: 1.5px; }
-  .query-result { gap: 3px; }
+  .fig.course-sources { padding: 14px 4px; }
+  .course-sources > div strong { display: block; max-width: 10em; margin: auto; }
 }
 
 /* SsuTudy step-by-step example */
