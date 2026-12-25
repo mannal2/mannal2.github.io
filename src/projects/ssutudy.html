@@ -168,7 +168,7 @@ XMLHttpRequest.prototype.open = function(
       <img src="/assets/ssutudy-course-data.png" width="490" height="296" loading="lazy" style="display: block; max-width: 100%; height: auto; margin: auto" alt="사용자인터페이스및실습 강의의 화요일 12시와 13시, 금요일 10시와 11시 수업을 저장한 Firestore 문서">
       <figcaption>화요일 두 교시와 금요일 두 교시를 한 강의 문서에 저장한 결과입니다.</figcaption>
     </figure>
-    <p style="margin-top: 16px">스마트폰에서 앱을 실행하여 <strong>앱에서 수집한 강의명과 요일별 수업 시간을 실제 유세인트 수강 내역과 대조하여 정상 동작을 확인하였습니다.</strong></p>
+    <p style="margin-top: 16px">스마트폰에서 앱을 실행하여 <strong>앱에서 수집한 강의명과 요일별 수업 시간을 실제 유세인트 수강 내역과 대조하여 정확하게 수집하는지 확인하였습니다.</strong></p>
     <p style="margin-top: 16px"><a href="https://youtu.be/U1uBA7st3HA" target="_blank" rel="noopener">유세인트 로그인과 강의 자동 수집 시연 (00:00) ↗</a></p>
   </section>
 
@@ -190,7 +190,7 @@ XMLHttpRequest.prototype.open = function(
 
     <h3>친구 순위와 과목별 랭킹</h3>
     <p><a target="_blank" rel="noopener" href="https://github.com/mannal2/SsuTudy/blob/ed12308bdd6197347e905d76d731c28ac746e963/app/src/main/java/com/example/ssutudy/FriendsActivity.java#L109-L112">친구 순위</a>는 총 공부시간을 기준으로 정하고, <a target="_blank" rel="noopener" href="https://github.com/mannal2/SsuTudy/blob/ed12308bdd6197347e905d76d731c28ac746e963/app/src/main/java/com/example/ssutudy/CourseRankFragment.java#L146-L148">과목별 랭킹</a>에서는 같은 강의를 듣는 학생들이 해당 과목에 들인 공부시간을 비교했습니다.</p>
-    <p>‘기록’ 버튼을 누르면 측정한 시간이 두 순위에 모두 반영되도록, 분 단위로 환산한 값을 <code>users</code>의 <code>totalStudyTime</code>과 <code>course</code>의 <code>courseStudyTime</code>에 <a target="_blank" rel="noopener" href="https://github.com/mannal2/SsuTudy/blob/ed12308bdd6197347e905d76d731c28ac746e963/app/src/main/java/com/example/ssutudy/CourseWatchFragment.java#L213-L271">각각 누적했습니다</a>. 과목별 랭킹을 조회할 때는 강의번호가 같은 문서만 가져와 누적 공부시간을 기준으로 내림차순 정렬했습니다.</p>
+    <p>‘기록’ 버튼을 누르면 측정한 시간이 두 순위에 모두 반영되도록 분 단위로 환산한 값을 <code>users</code>의 <code>totalStudyTime</code>과 <code>course</code>의 <code>courseStudyTime</code>에 <a target="_blank" rel="noopener" href="https://github.com/mannal2/SsuTudy/blob/ed12308bdd6197347e905d76d731c28ac746e963/app/src/main/java/com/example/ssutudy/CourseWatchFragment.java#L213-L271">각각 누적했습니다</a>. 과목별 랭킹을 조회할 때는 강의번호가 같은 문서만 가져와 누적 공부시간을 기준으로 내림차순 정렬했습니다.</p>
     <figure class="fig course-shots" data-island="seg">
       <div class="seg-group" role="tablist" aria-label="공부시간 앱 화면">
         <span class="seg-pill" aria-hidden="true"></span>
